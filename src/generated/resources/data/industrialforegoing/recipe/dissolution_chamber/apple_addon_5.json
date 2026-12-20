@@ -1,48 +1,26 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:apple_addon_5"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:apple_addon_5"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:glass_panes/colorless"
-    },
-    {
-      "item": "industrialforegoingextra:apple_addon_4"
-    },
-    {
-      "item": "minecraft:nether_star"
-    },
-    {
-      "item": "minecraft:nether_star"
-    },
-    {
-      "item": "industrialforegoingextra:apple_core"
-    },
-    {
-      "item": "industrialforegoingextra:apple_core"
-    }
+    "#c:dusts/redstone",
+    "#c:dusts/redstone",
+    "#c:glass_panes/colorless",
+    "industrialforegoingextra:apple_addon_4",
+    "minecraft:nether_star",
+    "minecraft:nether_star",
+    "industrialforegoingextra:apple_core",
+    "industrialforegoingextra:apple_core"
   ],
   "inputFluid": {
     "amount": 1000,
-    "fluid": "industrialforegoingextra:liquid_sculk_matter"
+    "ingredient": "industrialforegoingextra:liquid_sculk_matter"
   },
   "output": {
-    "components": {
-      "titanium:augments": {
-        "Apple": 5.0
-      }
-    },
-    "count": 1,
     "id": "industrialforegoingextra:apple_addon_5"
   },
   "processingTime": 200

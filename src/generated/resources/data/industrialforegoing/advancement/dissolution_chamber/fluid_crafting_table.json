@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:fluid_crafting_table"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:fluid_crafting_table"
     }
   ],
   "parent": "minecraft:recipes/root",

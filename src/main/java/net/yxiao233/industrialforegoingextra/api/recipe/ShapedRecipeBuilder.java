@@ -1,5 +1,7 @@
 package net.yxiao233.industrialforegoingextra.api.recipe;
 
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -25,9 +27,9 @@ public class ShapedRecipeBuilder extends IFERecipeBuilder{
                                 .mapToObj(c -> (char) c)
                                 .map(c ->{
                                     if(this.getDefineMap().containsKey(c)){
-                                        return Ingredient.of(this.getDefineMap().get(c));
+                                        return Ingredient.of(this.getDefineMap().get(c).getItem());
                                     }else if(this.getDefineTagMap().containsKey(c)){
-                                        return Ingredient.of(this.getDefineTagMap().get(c));
+                                        return Ingredient.of(HolderSet.emptyNamed(BuiltInRegistries.ITEM, this.getDefineTagMap().get(c)));
                                     }else{
                                         return Ingredient.of(IFEItems.AIR.get());
                                     }

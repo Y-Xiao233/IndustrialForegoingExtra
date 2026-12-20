@@ -1,17 +1,11 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:arcane_dragon_egg_forging"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_item": {
+    "has_ingredient": {
       "conditions": {
         "items": [
           {
-            "items": "#c:chests"
+            "items": "minecraft:sculk"
           }
         ]
       },
@@ -27,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_item"
+      "has_ingredient"
     ]
   ],
   "rewards": {

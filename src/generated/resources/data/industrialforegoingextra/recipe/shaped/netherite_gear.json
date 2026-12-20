@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:netherite_gear"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:netherite_gear"
     }
   ],
   "type": "industrialforegoingextra:shaped",
@@ -11,33 +11,15 @@
     "id": "industrialforegoing:meat"
   },
   "inputs": [
-    {
-      "item": "industrialforegoingextra:air"
-    },
-    {
-      "item": "minecraft:netherite_ingot"
-    },
-    {
-      "item": "industrialforegoingextra:air"
-    },
-    {
-      "item": "minecraft:netherite_ingot"
-    },
-    {
-      "item": "industrialforegoingextra:air"
-    },
-    {
-      "item": "minecraft:netherite_ingot"
-    },
-    {
-      "item": "industrialforegoingextra:air"
-    },
-    {
-      "item": "minecraft:netherite_ingot"
-    },
-    {
-      "item": "industrialforegoingextra:air"
-    }
+    "industrialforegoingextra:air",
+    "minecraft:netherite_ingot",
+    "industrialforegoingextra:air",
+    "minecraft:netherite_ingot",
+    "industrialforegoingextra:air",
+    "minecraft:netherite_ingot",
+    "industrialforegoingextra:air",
+    "minecraft:netherite_ingot",
+    "industrialforegoingextra:air"
   ],
   "output": {
     "count": 1,

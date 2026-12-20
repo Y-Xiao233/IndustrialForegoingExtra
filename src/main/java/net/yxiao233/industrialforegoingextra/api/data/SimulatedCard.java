@@ -1,19 +1,25 @@
 package net.yxiao233.industrialforegoingextra.api.data;
 
-import net.minecraft.client.Minecraft;
+import com.hrznstudio.titanium.module.DeferredRegistryHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.yxiao233.industrialforegoingextra.common.config.tool.SimulatedCardConfig;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEDataComponents;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public class SimulatedCard extends Item implements ISimulatedCard{
     public SimulatedCard() {
-        super(new Properties().stacksTo(1));
+        this(DeferredRegistryHelper.applyItemRegistrationId(new Properties()));
+    }
+
+    protected SimulatedCard(Properties properties) {
+        super(properties.stacksTo(1));
     }
 
     @Override
@@ -45,7 +51,8 @@ public class SimulatedCard extends Item implements ISimulatedCard{
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltips, @NotNull TooltipFlag flag) {
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> consumer, @NotNull TooltipFlag flag) {
+        List<Component> tooltips = new java.util.ArrayList<>();
         if(stack.has(IFEDataComponents.MOB_DATA)){
             MobData mobData = stack.get(IFEDataComponents.MOB_DATA);
             if(mobData != null){
@@ -54,13 +61,14 @@ public class SimulatedCard extends Item implements ISimulatedCard{
         }else if(stack.has(IFEDataComponents.ORE_DATA)){
             OreData oreData = stack.get(IFEDataComponents.ORE_DATA);
             if(oreData != null){
-                oreData.appendHoverTip(Minecraft.getInstance().level.registryAccess(),tooltips);
+                oreData.appendHoverTip(context.registries(),tooltips);
             }
         }else if(stack.has(IFEDataComponents.FLUID_DATA)){
             FluidData fluidData = stack.get(IFEDataComponents.FLUID_DATA);
             if(fluidData != null){
-                fluidData.appendHoverTip(Minecraft.getInstance().level.registryAccess(),tooltips);
+                fluidData.appendHoverTip(context.registries(),tooltips);
             }
         }
+        tooltips.forEach(consumer);
     }
 }

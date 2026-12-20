@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:dead_dragon_egg"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:dead_dragon_egg"
     }
   ],
   "parent": "minecraft:recipes/root",

@@ -2,18 +2,17 @@ package net.yxiao233.industrialforegoingextra.compact.jade.provider;
 
 import com.hrznstudio.titanium.block.tile.MachineTile;
 import com.hrznstudio.titanium.component.inventory.SidedInventoryComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.phys.Vec2;
 import net.yxiao233.industrialforegoingextra.compact.jade.IFEJadeIds;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
-import snownee.jade.api.ui.IElement;
-import snownee.jade.api.ui.IElementHelper;
+import snownee.jade.api.ui.Element;
+import snownee.jade.api.ui.JadeUI;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +20,7 @@ import java.util.List;
 public class MachineTileProvider implements IBlockComponentProvider {
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig iPluginConfig) {
-        List<IElement> elements = new ArrayList<>();
+        List<Element> elements = new ArrayList<>();
         BlockEntity blockEntity = accessor.getBlockEntity();
         int x = 0;
         if(blockEntity instanceof MachineTile<?> machine){
@@ -37,25 +36,19 @@ public class MachineTileProvider implements IBlockComponentProvider {
         }
     }
 
-    public IElement item(ItemStack stack, int x) {
+    public Element item(ItemStack stack, int x) {
         try {
-            return IElementHelper.get()
-                    .item(stack, 0.55f)
-                    .size(new Vec2(10, 10))
-                    .translate(new Vec2(x, -2))
-                    .message(null);
+            return JadeUI.item(stack, 0.55f)
+                    .size(10, 10).offset(x, -2);
 
         } catch (NullPointerException e) {
-            return IElementHelper.get()
-                    .item(new ItemStack(Items.BARRIER), 0.55f)
-                    .size(new Vec2(10, 10))
-                    .translate(new Vec2(x, -2))
-                    .message(null);
+            return JadeUI.item(new ItemStack(Items.BARRIER), 0.55f)
+                    .size(10, 10).offset(x, -2);
         }
     }
 
     @Override
-    public ResourceLocation getUid() {
+    public Identifier getUid() {
         return IFEJadeIds.MACHINE_TILE;
     }
 }

@@ -9,9 +9,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.yxiao233.industrialforegoingextra.api.block.BoundingBlock;
-import net.yxiao233.industrialforegoingextra.api.tile.BoundingTile;
 import net.yxiao233.industrialforegoingextra.api.registry.RegistryHelper;
 import net.yxiao233.industrialforegoingextra.api.registry.RegistryModule;
+import net.yxiao233.industrialforegoingextra.api.tile.BoundingTile;
 import net.yxiao233.industrialforegoingextra.common.block.*;
 import net.yxiao233.industrialforegoingextra.compact.productivebees.ModuleBeeRegistries;
 import net.yxiao233.industrialforegoingextra.util.IntegrationHelper;
@@ -38,7 +38,7 @@ public class IFEBlocks implements IModule {
     @Override
     @SuppressWarnings("ConstantConditions")
     public void generateFeatures(DeferredRegistryHelper helper) {
-        DEAD_DRAGON_EGG = RegistryHelper.blockWithItem(helper,"dead_dragon_egg",blockProperties -> new DeadDragonEggBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DRAGON_EGG)), RarityHelper::epic);
+        DEAD_DRAGON_EGG = RegistryHelper.blockWithItem(helper,"dead_dragon_egg",blockProperties -> new DeadDragonEggBlock(DeferredRegistryHelper.applyBlockRegistrationId(BlockBehaviour.Properties.ofFullCopy(Blocks.DRAGON_EGG))), RarityHelper::epic);
         ULTIMATE_MACHINE_FRAME = RegistryHelper.simpleBlockWithItem(helper,"ultimate_machine_frame", RarityHelper::supreme);
         DRAGON_STAR_BLOCK = RegistryHelper.simpleBlockWithItem(helper,"dragon_star_block", RarityHelper::supreme);
         ARCANE_DRAGON_EGG_FORGING = RegistryHelper.blockWithTileItem(helper,"arcane_dragon_egg_forging", ArcaneDragonEggForgingBlock::new);
@@ -47,8 +47,8 @@ public class IFEBlocks implements IModule {
         SAUCEPAN = RegistryHelper.blockWithTileItem(helper,"saucepan", SaucepanBlock::new);
         FERMENTER = RegistryHelper.blockWithTileItem(helper,"fermenter", FermenterBlock::new);
         BOUNDING = RegistryHelper.blockWithTile(helper,"bounding",
-                () -> new BoundingBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)),
-                (block) -> () -> BlockEntityType.Builder.of(BoundingTile::new, block.get()).build(null)
+                () -> new BoundingBlock(DeferredRegistryHelper.applyBlockRegistrationId(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK))),
+                (block) -> () -> new BlockEntityType<>(BoundingTile::new, block.get())
         );
         BIG_DISSOLUTION_CHAMBER = RegistryHelper.bigBlockWithTileItem(helper,"big_dissolution_chamber", BigDissolutionChamberBlock::new);
         DRAGON_GENERATOR = RegistryHelper.blockWithTileItem(helper,"dragon_generator",DragonGeneratorBlock::new);

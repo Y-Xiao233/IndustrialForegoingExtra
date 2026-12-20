@@ -1,22 +1,19 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "minecraft:nether_star"
+      "type": "neoforge:registered",
+      "value": "minecraft:nether_star"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    {
-      "item": "industrialforegoingextra:rough_dragon_star"
-    }
+    "industrialforegoingextra:rough_dragon_star"
   ],
   "inputFluid": {
     "amount": 1000,
-    "fluid": "industrialforegoingextra:liquid_malic_acid_source"
+    "ingredient": "industrialforegoingextra:liquid_malic_acid_source"
   },
   "output": {
-    "count": 1,
     "id": "minecraft:nether_star"
   },
   "processingTime": 200

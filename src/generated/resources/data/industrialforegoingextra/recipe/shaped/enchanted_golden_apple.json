@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "minecraft:enchanted_golden_apple"
+      "type": "neoforge:registered",
+      "value": "minecraft:enchanted_golden_apple"
     }
   ],
   "type": "industrialforegoingextra:shaped",
@@ -11,33 +11,15 @@
     "id": "industrialforegoingextra:liquid_sculk_matter"
   },
   "inputs": [
-    {
-      "item": "industrialforegoingextra:dragon_star"
-    },
-    {
-      "tag": "c:storage_blocks/gold"
-    },
-    {
-      "item": "industrialforegoingextra:dragon_star"
-    },
-    {
-      "tag": "c:storage_blocks/gold"
-    },
-    {
-      "item": "minecraft:apple"
-    },
-    {
-      "tag": "c:storage_blocks/gold"
-    },
-    {
-      "item": "industrialforegoingextra:dragon_star"
-    },
-    {
-      "tag": "c:storage_blocks/gold"
-    },
-    {
-      "item": "industrialforegoingextra:dragon_star"
-    }
+    "industrialforegoingextra:dragon_star",
+    "#c:storage_blocks/gold",
+    "industrialforegoingextra:dragon_star",
+    "#c:storage_blocks/gold",
+    "minecraft:apple",
+    "#c:storage_blocks/gold",
+    "industrialforegoingextra:dragon_star",
+    "#c:storage_blocks/gold",
+    "industrialforegoingextra:dragon_star"
   ],
   "output": {
     "count": 1,

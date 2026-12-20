@@ -1,31 +1,13 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:saucepan"
-    }
-  ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "minecraft:brick"
-    },
-    "D": {
-      "tag": "c:gears/netherite"
-    },
-    "M": {
-      "tag": "industrialforegoing:machine_frame/pity"
-    },
-    "P": {
-      "tag": "c:plastics"
-    },
-    "R": {
-      "tag": "minecraft:meat"
-    },
-    "S": {
-      "tag": "c:slimeballs"
-    }
+    "A": "minecraft:brick",
+    "D": "#c:gears/netherite",
+    "M": "#industrialforegoing:machine_frame/pity",
+    "P": "#c:plastics",
+    "R": "#minecraft:meat",
+    "S": "#c:slime_balls"
   },
   "pattern": [
     "PDP",
@@ -33,7 +15,6 @@
     "ARA"
   ],
   "result": {
-    "count": 1,
     "id": "industrialforegoingextra:saucepan"
   }
 }

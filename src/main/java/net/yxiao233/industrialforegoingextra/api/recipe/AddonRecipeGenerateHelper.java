@@ -1,6 +1,8 @@
 package net.yxiao233.industrialforegoingextra.api.recipe;
 
 import com.buuz135.industrial.module.ModuleCore;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -16,8 +18,6 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.apache.commons.lang3.tuple.Triple;
 
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Set;
 
 public class AddonRecipeGenerateHelper {
     public static final AddonRecipeGenerateHelper INSTANCE = new AddonRecipeGenerateHelper();
@@ -94,9 +94,9 @@ public class AddonRecipeGenerateHelper {
     }
 
     private static Ingredient tagValue(TagKey<Item> tagKey){
-        return Ingredient.of(tagKey);
+        return Ingredient.of(HolderSet.emptyNamed(BuiltInRegistries.ITEM, tagKey));
     }
     private static Ingredient itemValue(ItemStack itemStack){
-        return Ingredient.of(itemStack);
+        return Ingredient.of(itemStack.getItem());
     }
 }

@@ -1,40 +1,24 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:rough_dragon_star"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:rough_dragon_star"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    {
-      "item": "industrialforegoingextra:empty_nether_star"
-    },
-    {
-      "item": "minecraft:wither_skeleton_skull"
-    },
-    {
-      "item": "industrialforegoingextra:empty_nether_star"
-    },
-    {
-      "tag": "c:rods/blaze"
-    },
-    {
-      "tag": "c:rods/blaze"
-    },
-    {
-      "tag": "c:storage_blocks/diamond"
-    },
-    {
-      "tag": "c:rods/blaze"
-    },
-    {
-      "tag": "c:storage_blocks/diamond"
-    }
+    "industrialforegoingextra:empty_nether_star",
+    "minecraft:wither_skeleton_skull",
+    "industrialforegoingextra:empty_nether_star",
+    "#c:rods/blaze",
+    "#c:rods/blaze",
+    "#c:storage_blocks/diamond",
+    "#c:rods/blaze",
+    "#c:storage_blocks/diamond"
   ],
   "inputFluid": {
     "amount": 200,
-    "fluid": "industrialforegoingextra:dragon_star_essence_source"
+    "ingredient": "industrialforegoingextra:dragon_star_essence_source"
   },
   "output": {
     "count": 2,

@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:netherite_gear"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:netherite_gear"
     }
   ],
   "parent": "minecraft:recipes/root",

@@ -17,10 +17,12 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -61,21 +63,20 @@ public class InfuserCategory extends AbstractJEICategory<RecipeHolder<InfuserRec
     @Override
     public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull RecipeHolder<InfuserRecipe> recipe, @NotNull IFocusGroup iFocusGroup) {
         //Input
-        builder.addSlot(RecipeIngredientRole.INPUT, 66, 33).addIngredient(VanillaTypes.ITEM_STACK,recipe.value().input);
+        builder.addSlot(RecipeIngredientRole.INPUT, 66, 33).add(VanillaTypes.ITEM_STACK,recipe.value().getInputStack());
         //InputFluid
-        if(recipe.value().inputFluid != null && !recipe.value().inputFluid.isEmpty()){
-            builder.addSlot(RecipeIngredientRole.INPUT, 44 + 3, 12 + 3).setFluidRenderer(InfuserConfig.maxInputTankSize >= 1000 ? InfuserConfig.maxInputTankSize : 1000,false,12,50).setOverlay(bigTank,0,0).addIngredient(NeoForgeTypes.FLUID_STACK, recipe.value().inputFluid);
+        if(!recipe.value().getInputFluidStack().isEmpty()){
+            builder.addSlot(RecipeIngredientRole.INPUT, 44 + 3, 12 + 3).setFluidRenderer(InfuserConfig.maxInputTankSize >= 1000 ? InfuserConfig.maxInputTankSize : 1000,false,12,50).setOverlay(bigTank,0,0).add(NeoForgeTypes.FLUID_STACK, recipe.value().getInputFluidStack());
         }
         //Output
-        if(!recipe.value().output.isEmpty()){
-            ItemStack stack = recipe.value().output;
-            stack.getItem().onCraftedBy(stack,null,null);
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 119, 16).addIngredient(VanillaTypes.ITEM_STACK,stack);
+        ItemStack stack = recipe.value().getOutputStack();
+        if(!stack.isEmpty()){
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 119, 16).add(VanillaTypes.ITEM_STACK,stack);
         }
     }
 
     @Override
-    public void draw(@NotNull RecipeHolder<InfuserRecipe> recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics guiGraphics, double mouseX, double mouseY) {
+    public void draw(@NotNull RecipeHolder<InfuserRecipe> recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         //Background
         EnergyBarScreenAddon.drawBackground(guiGraphics, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 0, 12, 0, 0);
         //Input
@@ -109,7 +110,7 @@ public class InfuserCategory extends AbstractJEICategory<RecipeHolder<InfuserRec
             if(reg instanceof BucketItem bucketItem){
                 FluidStack fluidStack = new FluidStack(bucketItem.content,1000);
                 if(!fluidStack.isEmpty()){
-                    infuserRecipes.add(new RecipeHolder<>(ResourceLocation.fromNamespaceAndPath(IndustrialForegoingExtra.MODID,"infuser/" + BuiltInRegistries.ITEM.getKey(bucketItem).getNamespace() + "/" + BuiltInRegistries.ITEM.getKey(bucketItem).getPath()),new InfuserRecipe(Items.BUCKET.getDefaultInstance(),fluidStack,200,bucketItem.getDefaultInstance())));
+                    infuserRecipes.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(IndustrialForegoingExtra.MODID,"infuser/" + BuiltInRegistries.ITEM.getKey(bucketItem).getNamespace() + "/" + BuiltInRegistries.ITEM.getKey(bucketItem).getPath())),new InfuserRecipe(Items.BUCKET.getDefaultInstance(),fluidStack,200,bucketItem.getDefaultInstance())));
                 }
             }
         });

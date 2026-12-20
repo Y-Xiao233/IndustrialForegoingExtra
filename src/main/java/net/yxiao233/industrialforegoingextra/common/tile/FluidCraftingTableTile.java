@@ -1,12 +1,12 @@
 package net.yxiao233.industrialforegoingextra.common.tile;
 
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
+import com.buuz135.industrial.utils.ItemStackUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.client.AssetTypes;
 import com.hrznstudio.titanium.api.client.IAsset;
 import com.hrznstudio.titanium.api.client.IAssetType;
-import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.client.screen.addon.StateButtonAddon;
 import com.hrznstudio.titanium.client.screen.addon.StateButtonInfo;
 import com.hrznstudio.titanium.component.bundle.LockableInventoryBundle;
@@ -25,20 +25,17 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.yxiao233.industrialforegoingextra.common.config.machine.FluidCraftingTableConfig;
 import net.yxiao233.industrialforegoingextra.common.recipes.ShapedRecipe;
 import net.yxiao233.industrialforegoingextra.common.recipes.ShapelessRecipe;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEBlocks;
 import net.yxiao233.industrialforegoingextra.common.registry.IFERecipes;
+import net.yxiao233.industrialforegoingextra.util.MachineTransfer;
+import net.yxiao233.industrialforegoingextra.util.StackData;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
-import java.util.Iterator;
 import java.util.List;
 
 public class FluidCraftingTableTile extends IndustrialProcessingTile<FluidCraftingTableTile> {
@@ -92,7 +89,6 @@ public class FluidCraftingTableTile extends IndustrialProcessingTile<FluidCrafti
                 .setInputFilter((stack, integer) -> false)
                 .setComponentHarness(this));
 
-
         this.addTank(this.inputFluid = (SidedFluidTankComponent<FluidCraftingTableTile>) new SidedFluidTankComponent<FluidCraftingTableTile>("input_fluid", FluidCraftingTableConfig.maxInputTankSize,17,19,1)
                 .setColor(DyeColor.LIME)
                 .setTankType(FluidTankComponent.Type.NORMAL)
@@ -100,8 +96,8 @@ public class FluidCraftingTableTile extends IndustrialProcessingTile<FluidCrafti
                 .setOnContentChange(this::checkForRecipe));
 
         this.addButton(this.buttonComponent1 = (new ButtonComponent(136, 84, 14, 14) {
-            @OnlyIn(Dist.CLIENT)
-            public @NotNull List<IFactory<? extends IScreenAddon>> getScreenAddons() {
+
+            public @NotNull List<IFactory<?>> getScreenAddons() {
                 return Collections.singletonList(() -> {
                     StateButtonInfo[] buttonInfo = new StateButtonInfo[2];
                     IAssetType<IAsset> asset = AssetTypes.BUTTON_SIDENESS_ENABLED;
@@ -127,10 +123,9 @@ public class FluidCraftingTableTile extends IndustrialProcessingTile<FluidCrafti
             this.markForUpdate();
         }).setId(2));
 
-
         this.addButton(this.buttonComponent2 = (new ButtonComponent(120, 84, 14, 14) {
-            @OnlyIn(Dist.CLIENT)
-            public @NotNull List<IFactory<? extends IScreenAddon>> getScreenAddons() {
+
+            public @NotNull List<IFactory<?>> getScreenAddons() {
                 return Collections.singletonList(() -> {
                     StateButtonInfo[] buttonInfo = new StateButtonInfo[2];
                     IAssetType<IAsset> asset = AssetTypes.BUTTON_SIDENESS_ENABLED;
@@ -161,15 +156,15 @@ public class FluidCraftingTableTile extends IndustrialProcessingTile<FluidCrafti
     public boolean canIncrease() {
         if(shapedRecipe != null){
             if(this.autoCraft){
-                return ItemHandlerHelper.insertItem(output,shapedRecipe.output.copy(),true).isEmpty();
+                return ItemStackUtils.insertForced(output,shapedRecipe.getOutputStack(),true).isEmpty();
             }else{
-                return ItemHandlerHelper.insertItem(output,shapedRecipe.output.copy(),true).isEmpty() && !shapedOnFinish;
+                return ItemStackUtils.insertForced(output,shapedRecipe.getOutputStack(),true).isEmpty() && !shapedOnFinish;
             }
         }else if(shapelessRecipe != null){
             if(this.autoCraft){
-                return ItemHandlerHelper.insertItem(output,shapelessRecipe.output.copy(),true).isEmpty();
+                return ItemStackUtils.insertForced(output,shapelessRecipe.getOutputStack(),true).isEmpty();
             }else{
-                return ItemHandlerHelper.insertItem(output,shapelessRecipe.output.copy(),true).isEmpty() && !shapelessOnFinish;
+                return ItemStackUtils.insertForced(output,shapelessRecipe.getOutputStack(),true).isEmpty() && !shapelessOnFinish;
             }
         }else{
             return false;
@@ -194,27 +189,26 @@ public class FluidCraftingTableTile extends IndustrialProcessingTile<FluidCrafti
         }
     }
 
-
     @Override
     public void serverTick(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull FluidCraftingTableTile blockEntity) {
         super.serverTick(level, pos, state, blockEntity);
         if(!this.autoCraft){
-            if(shapedOnFinish && (this.output.getStackInSlot(0).isEmpty() || this.output.getStackInSlot(0).getCount() < this.lastTimeShapedRecipe.output.getCount())){
+            if(shapedOnFinish && (this.output.getStackInSlot(0).isEmpty() || this.output.getStackInSlot(0).getCount() < this.lastTimeShapedRecipe.getOutputStack().getCount())){
                 for (int i = 0; i < inputs.getInventory().getSlots(); i++) {
-                    inputs.getInventory().getStackInSlot(i).shrink(1);
+                    ItemStackUtils.extractForced(inputs.getInventory(), i, 1);
                 }
-                inputFluid.drainForced(this.shapedFluidWillBeDrained, IFluidHandler.FluidAction.EXECUTE);
+                MachineTransfer.drain(inputFluid, this.shapedFluidWillBeDrained, false);
                 shapedOnFinish = false;
                 this.shapedFluidWillBeDrained = null;
                 this.lastTimeShapedRecipe = null;
                 checkForRecipe();
-            }else if(shapelessOnFinish && (this.output.getStackInSlot(0).isEmpty() || this.output.getStackInSlot(0).getCount() < this.lastTimeShapelessRecipe.output.getCount())){
+            }else if(shapelessOnFinish && (this.output.getStackInSlot(0).isEmpty() || this.output.getStackInSlot(0).getCount() < this.lastTimeShapelessRecipe.getOutputStack().getCount())){
                 for (int i = 0; i < inputs.getInventory().getSlots(); i++) {
-                    inputs.getInventory().getStackInSlot(i).shrink(1);
+                    ItemStackUtils.extractForced(inputs.getInventory(), i, 1);
                 }
-                inputFluid.drainForced(this.shapelessFluidWillBeDrained, IFluidHandler.FluidAction.EXECUTE);
+                MachineTransfer.drain(inputFluid, this.shapelessFluidWillBeDrained, false);
                 shapelessOnFinish = false;
-                this.shapedFluidWillBeDrained = null;
+                this.shapelessFluidWillBeDrained = null;
                 this.lastTimeShapelessRecipe = null;
                 checkForRecipe();
             }
@@ -254,10 +248,10 @@ public class FluidCraftingTableTile extends IndustrialProcessingTile<FluidCrafti
         }else{
             if(shapedOnFinish && lastTimeShapedRecipe != null){
                 for (int i = 0; i < inputs.getInventory().getSlots(); i++) {
-                    inputs.getInventory().getStackInSlot(i).shrink(1);
+                    ItemStackUtils.extractForced(inputs.getInventory(), i, 1);
                 }
 
-                inputFluid.drainForced(lastTimeShapedRecipe.inputFluid,IFluidHandler.FluidAction.EXECUTE);
+                MachineTransfer.drain(inputFluid, lastTimeShapedRecipe.getInputFluidStack(), false);
 
                 this.shapedOnFinish = false;
                 this.shapedFluidWillBeDrained = null;
@@ -265,13 +259,13 @@ public class FluidCraftingTableTile extends IndustrialProcessingTile<FluidCrafti
                 checkForRecipe();
             }else if(shapelessOnFinish && lastTimeShapelessRecipe != null){
                 for (int i = 0; i < inputs.getInventory().getSlots(); i++) {
-                    inputs.getInventory().getStackInSlot(i).shrink(1);
+                    ItemStackUtils.extractForced(inputs.getInventory(), i, 1);
                 }
 
-                inputFluid.drainForced(lastTimeShapelessRecipe.inputFluid, IFluidHandler.FluidAction.EXECUTE);
+                MachineTransfer.drain(inputFluid, lastTimeShapelessRecipe.getInputFluidStack(), false);
 
                 this.shapelessOnFinish = false;
-                this.shapedFluidWillBeDrained = null;
+                this.shapelessFluidWillBeDrained = null;
                 this.lastTimeShapelessRecipe = null;
                 checkForRecipe();
             }
@@ -297,22 +291,20 @@ public class FluidCraftingTableTile extends IndustrialProcessingTile<FluidCrafti
                 ShapedRecipe shapedRecipe = this.shapedRecipe;
 
                 this.shapedOnFinish = true;
-                this.shapedFluidWillBeDrained = shapedRecipe.inputFluid;
+                this.shapedFluidWillBeDrained = shapedRecipe.getInputFluidStack();
                 this.lastTimeShapedRecipe = shapedRecipe;
 
-                ItemStack outputStack = shapedRecipe.output.copy();
-                outputStack.getItem().onCraftedBy(outputStack, this.level, null);
-                ItemHandlerHelper.insertItem(output, outputStack, false);
+                ItemStack outputStack = shapedRecipe.getOutputStack();
+                ItemStackUtils.insertForced(output, outputStack, false);
             }else if(shapelessRecipe != null && this.output.getStackInSlot(0).isEmpty()){
                 ShapelessRecipe shapelessRecipe = this.shapelessRecipe;
 
                 this.shapelessOnFinish = true;
-                this.shapelessFluidWillBeDrained = shapelessRecipe.inputFluid;
+                this.shapelessFluidWillBeDrained = shapelessRecipe.getInputFluidStack();
                 this.lastTimeShapelessRecipe = shapelessRecipe;
 
-                ItemStack outputStack = shapelessRecipe.output.copy();
-                outputStack.getItem().onCraftedBy(outputStack, this.level, null);
-                ItemHandlerHelper.insertItem(output, outputStack, false);
+                ItemStack outputStack = shapelessRecipe.getOutputStack();
+                ItemStackUtils.insertForced(output, outputStack, false);
             }
         };
     }
@@ -340,7 +332,6 @@ public class FluidCraftingTableTile extends IndustrialProcessingTile<FluidCrafti
         checkForRecipe();
     }
 
-
     @Override
     public void setLevel(@NotNull Level level) {
         super.setLevel(level);
@@ -355,8 +346,6 @@ public class FluidCraftingTableTile extends IndustrialProcessingTile<FluidCrafti
     @Override
     public void saveSettings(Player player, CompoundTag tag) {
         super.saveSettings(player,tag);
-        tag.putBoolean("shaped_on_finish",this.shapedOnFinish);
-        tag.putBoolean("shapeless_on_finish",this.shapelessOnFinish);
         tag.putBoolean("auto_craft",this.autoCraft);
         tag.putBoolean("is_render_fluid",this.isFluidRender);
 
@@ -364,7 +353,7 @@ public class FluidCraftingTableTile extends IndustrialProcessingTile<FluidCrafti
         CompoundTag filterTag = new CompoundTag();
 
         for(int i = 0; i < this.inputs.getFilter().length; ++i) {
-            filterTag.put("" + i, this.inputs.getFilter()[i].saveOptional(this.level.registryAccess()));
+            filterTag.put("" + i, StackData.save(this.inputs.getFilter()[i], this.level.registryAccess()));
         }
 
         tag.put("FTC_filter", filterTag);
@@ -373,19 +362,18 @@ public class FluidCraftingTableTile extends IndustrialProcessingTile<FluidCrafti
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         super.loadSettings(player, tag);
-        this.shapedOnFinish = tag.getBoolean("shaped_on_finish");
-        this.shapelessOnFinish = tag.getBoolean("shapeless_on_finish");
-        this.autoCraft = tag.getBoolean("auto_craft");
-        this.isFluidRender = tag.getBoolean("is_render_fluid");
+        this.autoCraft = tag.getBooleanOr("auto_craft", false);
+        this.isFluidRender = tag.getBooleanOr("is_render_fluid", false);
 
-        if (tag.contains("FCT_locked")) {
-            this.inputs.setLocked(tag.getBoolean("FCT_locked"));
+        if (tag.contains("FTC_locked") || tag.contains("FCT_locked")) {
+            this.inputs.setLocked(tag.getBooleanOr("FTC_locked", tag.getBooleanOr("FCT_locked", false)));
         }
 
-        String psFilter;
         if (tag.contains("FTC_filter")) {
-            for(Iterator<String> var3 = tag.getCompound("FTC_filter").getAllKeys().iterator(); var3.hasNext(); this.inputs.getFilter()[Integer.parseInt(psFilter)] = ItemStack.parseOptional(this.level.registryAccess(), tag.getCompound("FTC_filter").getCompound(psFilter))) {
-                psFilter = var3.next();
+            CompoundTag filter = tag.getCompoundOrEmpty("FTC_filter");
+            ItemStack[] slots = this.inputs.getFilter();
+            for (int i = 0; i < slots.length; i++) {
+                slots[i] = StackData.item(this.level.registryAccess(), filter.getCompoundOrEmpty(Integer.toString(i)));
             }
         }
     }

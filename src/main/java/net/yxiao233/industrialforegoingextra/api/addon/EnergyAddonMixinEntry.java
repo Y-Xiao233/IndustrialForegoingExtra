@@ -2,7 +2,7 @@ package net.yxiao233.industrialforegoingextra.api.addon;
 
 import com.hrznstudio.titanium.block.tile.MachineTile;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
-import net.yxiao233.industrialforegoingextra.mixin.industrialforegoing.EnergyStorageAccessor;
+import net.yxiao233.industrialforegoingextra.mixin.industrialforegoing.SimpleEnergyHandlerAccessor;
 import net.yxiao233.industrialforegoingextra.util.AugmentInventoryHelper;
 
 public class EnergyAddonMixinEntry {
@@ -24,7 +24,7 @@ public class EnergyAddonMixinEntry {
         cap = tier > 0 ? cap : this.baseCapacity;
         cap = isCreative ? Integer.MAX_VALUE : cap;
         int old = energyStorage.getEnergyStored();
-        if(energyStorage instanceof EnergyStorageAccessor accessor){
+        if(energyStorage instanceof SimpleEnergyHandlerAccessor accessor){
             accessor.setCapacity(cap);
             accessor.setMaxExtract(cap);
             accessor.setMaxReceive(cap);

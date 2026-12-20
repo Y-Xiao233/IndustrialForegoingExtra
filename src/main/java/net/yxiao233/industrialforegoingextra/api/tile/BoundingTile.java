@@ -4,8 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -16,8 +14,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.BlockCapability;
-import net.yxiao233.industrialforegoingextra.IndustrialForegoingExtra;
 import net.yxiao233.industrialforegoingextra.api.block.BoundingBlock;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEBlocks;
 import org.jetbrains.annotations.NotNull;
@@ -36,16 +35,26 @@ public class BoundingTile extends BlockEntity {
         super(IFEBlocks.BOUNDING.type().get(), pos, state);
     }
 
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        // The main position is only available while this block entity is still attached.
+        if (level instanceof ServerLevel server && mainPos != null && !mainPos.equals(pos)
+                && server.getBlockEntity(mainPos) instanceof IBoundingTile) {
+            server.removeBlock(mainPos, false);
+        }
+        super.preRemoveSideEffects(pos, state);
+    }
+
     public void setMainLocation(@Nullable BlockPos pos) {
         mainPos = pos == null ? null : pos.immutable();
         setChanged();
-        if (level != null && !level.isClientSide) {
+        if (level != null && !level.isClientSide()) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
             //Belt-and-braces: also send our data to all players tracking this chunk right away, so the client always
             // learns the main position even if the initial chunk packet was built before it was set
             if (level instanceof ServerLevel serverLevel) {
                 Packet<?> packet = ClientboundBlockEntityDataPacket.create(this);
-                for (ServerPlayer player : serverLevel.getChunkSource().chunkMap.getPlayers(new ChunkPos(worldPosition), false)) {
+                for (ServerPlayer player : serverLevel.getChunkSource().chunkMap.getPlayers(ChunkPos.containing(worldPosition), false)) {
                     player.connection.send(packet);
                 }
             }
@@ -110,19 +119,17 @@ public class BoundingTile extends BlockEntity {
     }
 
     @Override
-    public void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains("main_pos", Tag.TAG_INT_ARRAY)) {
-            mainPos = NbtUtils.readBlockPos(tag, "main_pos").orElse(null);
-        }
-        currentRedstoneLevel = tag.getInt("redstone");
+    public void loadAdditional(@NotNull ValueInput tag) {
+        super.loadAdditional(tag);
+        mainPos = tag.read("main_pos", BlockPos.CODEC).orElse(null);
+        currentRedstoneLevel = tag.getIntOr("redstone", 0);
     }
 
     @Override
-    protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(@NotNull ValueOutput tag) {
+        super.saveAdditional(tag);
         if (mainPos != null) {
-            tag.put("main_pos", NbtUtils.writeBlockPos(mainPos));
+            tag.store("main_pos", BlockPos.CODEC, mainPos);
         }
         tag.putInt("redstone", currentRedstoneLevel);
     }
@@ -131,18 +138,16 @@ public class BoundingTile extends BlockEntity {
     public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
         CompoundTag updateTag = super.getUpdateTag(registries);
         if (mainPos != null) {
-            updateTag.put("main_pos", NbtUtils.writeBlockPos(mainPos));
+            updateTag.store("main_pos", BlockPos.CODEC, mainPos);
         }
         updateTag.putInt("redstone", currentRedstoneLevel);
         return updateTag;
     }
 
     @Override
-    public void handleUpdateTag(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
-        super.handleUpdateTag(tag, registries);
-        if (tag.contains("main_pos", Tag.TAG_INT_ARRAY)) {
-            mainPos = NbtUtils.readBlockPos(tag, "main_pos").orElse(null);
-        }
-        currentRedstoneLevel = tag.getInt("redstone");
+    public void handleUpdateTag(@NotNull ValueInput tag) {
+        super.handleUpdateTag(tag);
+        mainPos = tag.read("main_pos", BlockPos.CODEC).orElse(null);
+        currentRedstoneLevel = tag.getIntOr("redstone", 0);
     }
 }

@@ -14,11 +14,12 @@ import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -34,7 +35,6 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
 import java.awt.*;
-import java.util.Arrays;
 import java.util.Objects;
 
 @JeiCategory
@@ -63,26 +63,27 @@ public class ShapelessCategory extends AbstractJEICategory<RecipeHolder<Shapeles
                 y += 18;
             }
             if(i < recipe.value().inputs.size()){
-                builder.addSlot(RecipeIngredientRole.INPUT,x,y).addIngredients(VanillaTypes.ITEM_STACK, Arrays.asList(recipe.value().inputs.get(i).getItems()));
+                builder.addSlot(RecipeIngredientRole.INPUT,x,y).addIngredients(VanillaTypes.ITEM_STACK, recipe.value().inputs.get(i).items().map(holder -> holder.value().getDefaultInstance()).toList());
             }else{
-                builder.addSlot(RecipeIngredientRole.INPUT,x,y).addIngredient(VanillaTypes.ITEM_STACK, ItemStack.EMPTY);
+                builder.addSlot(RecipeIngredientRole.INPUT,x,y).add(VanillaTypes.ITEM_STACK, ItemStack.EMPTY);
             }
             x += 18;
         }
 
         //InputFluid
-        if(recipe.value().inputFluid != null && !recipe.value().inputFluid.isEmpty()){
-            builder.addSlot(RecipeIngredientRole.CATALYST, 9 + 3, 12 + 3)
+        FluidStack inputFluid = recipe.value().getInputFluidStack();
+        if(!inputFluid.isEmpty()){
+            builder.addSlot(RecipeIngredientRole.INPUT, 9 + 3, 12 + 3)
                     .setFluidRenderer(FluidCraftingTableConfig.maxInputTankSize >= 1000 ? FluidCraftingTableConfig.maxInputTankSize : 1000,false,12,50)
-                    .setOverlay(bigTank_input1,0,0).addIngredient(NeoForgeTypes.FLUID_STACK, recipe.value().inputFluid);
+                    .setOverlay(bigTank_input1,0,0).add(NeoForgeTypes.FLUID_STACK, inputFluid);
         }
         //Output
         builder.addSlot(RecipeIngredientRole.OUTPUT, 119, 33)
-                .addIngredient(VanillaTypes.ITEM_STACK,recipe.value().output);
+                .add(VanillaTypes.ITEM_STACK,recipe.value().getOutputStack());
     }
 
     @Override
-    public void draw(@NotNull RecipeHolder<ShapelessRecipe> recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics guiGraphics, double mouseX, double mouseY) {
+    public void draw(@NotNull RecipeHolder<ShapelessRecipe> recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         //Input
         int x = 31;
         int y = 15;

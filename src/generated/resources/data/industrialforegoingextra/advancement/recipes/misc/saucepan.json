@@ -1,17 +1,11 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:saucepan"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_item": {
+    "has_ingredient": {
       "conditions": {
         "items": [
           {
-            "items": "#c:plastics"
+            "items": "minecraft:brick"
           }
         ]
       },
@@ -27,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_item"
+      "has_ingredient"
     ]
   ],
   "rewards": {

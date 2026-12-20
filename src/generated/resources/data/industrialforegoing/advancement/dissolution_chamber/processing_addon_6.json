@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:processing_addon_6"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:processing_addon_6"
     }
   ],
   "parent": "minecraft:recipes/root",

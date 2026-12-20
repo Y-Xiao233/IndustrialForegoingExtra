@@ -1,5 +1,6 @@
 package net.yxiao233.industrialforegoingextra.api.tile;
 
+import com.buuz135.industrial.utils.ItemStackUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.component.inventory.SidedInventoryComponent;
 import com.hrznstudio.titanium.component.progress.ProgressBarComponent;
@@ -64,7 +65,7 @@ public abstract class IFEItemFuelGeneratorTile<T extends IFEItemFuelGeneratorTil
             return 0;
         }
         if(input.getStackInSlot(0).is(stack.getItem()) && input.getStackInSlot(0).getCount() >= stack.getCount()){
-            input.extractItem(0,stack.getCount(),false);
+            ItemStackUtils.extractForced(input, 0, stack.getCount());
             return this.getMaxProgress;
         }
         return 0;

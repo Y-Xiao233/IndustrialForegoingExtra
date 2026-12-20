@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:big_dissolution_chamber"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:big_dissolution_chamber"
     }
   ],
   "parent": "minecraft:recipes/root",

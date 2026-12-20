@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "minecraft:egg"
+      "type": "neoforge:registered",
+      "value": "minecraft:egg"
     }
   ],
   "type": "industrialforegoingextra:arcane_dragon_egg_forging",

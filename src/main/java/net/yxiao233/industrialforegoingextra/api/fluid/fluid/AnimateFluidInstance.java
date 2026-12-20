@@ -1,7 +1,6 @@
 package net.yxiao233.industrialforegoingextra.api.fluid.fluid;
 
 import com.hrznstudio.titanium.module.DeferredRegistryHelper;
-import com.hrznstudio.titanium.tab.TitaniumTab;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
@@ -19,12 +18,9 @@ import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.yxiao233.industrialforegoingextra.IndustrialForegoingExtra;
-import org.jetbrains.annotations.NotNull;
-
-import javax.annotation.Nullable;
-import java.util.function.Consumer;
 
 public abstract class AnimateFluidInstance {
+    public final IClientFluidTypeExtensions renderProperties;
     private final DeferredHolder<FluidType,FluidType> fluidType;
     private final DeferredHolder<Fluid,Fluid> flowingFluid;
     private final DeferredHolder<Fluid,Fluid> sourceFluid;
@@ -33,6 +29,7 @@ public abstract class AnimateFluidInstance {
     private final String fluid;
 
     public AnimateFluidInstance(DeferredRegistryHelper helper, String fluid, FluidType.Properties fluidTypeProperties, IClientFluidTypeExtensions renderProperties) {
+        this.renderProperties = renderProperties;
         this.fluid = fluid;
         this.sourceFluid = helper.registerGeneric(Registries.FLUID, fluid, () -> {
             return setSource(this);
@@ -41,21 +38,15 @@ public abstract class AnimateFluidInstance {
             return setFlowing(this);
         });
         this.fluidType = helper.registerGeneric(NeoForgeRegistries.FLUID_TYPES.key(), fluid, () -> {
-            return new FluidType(fluidTypeProperties) {
-                @Override
-                @SuppressWarnings("removal")
-                public void initializeClient(@NotNull Consumer<IClientFluidTypeExtensions> consumer) {
-                    consumer.accept(renderProperties);
-                }
-            };
+            return new FluidType(fluidTypeProperties);
         });
         this.bucketFluid = helper.registerGeneric(Registries.ITEM, fluid + "_bucket", () -> {
-            BucketItem item = new BucketItem(this.sourceFluid.get(), (new Item.Properties()).craftRemainder(Items.BUCKET).stacksTo(1));
+            BucketItem item = new BucketItem(this.sourceFluid.get(), DeferredRegistryHelper.applyItemRegistrationId(new Item.Properties()).craftRemainder(Items.BUCKET).stacksTo(1));
             IndustrialForegoingExtra.TAB.getTabList().add(item);
             return item;
         });
         this.blockFluid = helper.registerGeneric(Registries.BLOCK, fluid, () -> {
-            return new LiquidBlock((FlowingFluid)this.sourceFluid.get(), BlockBehaviour.Properties.of().mapColor(MapColor.WATER).replaceable().noCollission().strength(100.0F).pushReaction(PushReaction.DESTROY).noLootTable().liquid().sound(SoundType.EMPTY));
+            return new LiquidBlock((FlowingFluid)this.sourceFluid.get(), DeferredRegistryHelper.applyBlockRegistrationId(BlockBehaviour.Properties.of()).mapColor(MapColor.WATER).replaceable().noCollision().strength(100.0F).pushReaction(PushReaction.DESTROY).noLootTable().liquid().sound(SoundType.EMPTY));
         });
     }
 

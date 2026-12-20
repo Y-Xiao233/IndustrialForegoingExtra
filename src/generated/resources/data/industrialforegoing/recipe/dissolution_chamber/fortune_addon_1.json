@@ -1,48 +1,26 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:fortune_addon_1"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:fortune_addon_1"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:glass_panes/colorless"
-    },
-    {
-      "tag": "c:glass_panes/colorless"
-    },
-    {
-      "tag": "c:gears/gold"
-    },
-    {
-      "tag": "c:gears/gold"
-    },
-    {
-      "item": "minecraft:quartz_block"
-    },
-    {
-      "item": "industrialforegoingextra:dragon_star"
-    }
+    "#c:dusts/redstone",
+    "#c:dusts/redstone",
+    "#c:glass_panes/colorless",
+    "#c:glass_panes/colorless",
+    "#c:gears/gold",
+    "#c:gears/gold",
+    "minecraft:quartz_block",
+    "industrialforegoingextra:dragon_star"
   ],
   "inputFluid": {
     "amount": 1000,
-    "fluid": "industrialforegoing:latex"
+    "ingredient": "industrialforegoing:latex"
   },
   "output": {
-    "components": {
-      "titanium:augments": {
-        "Fortune": 2.0
-      }
-    },
-    "count": 1,
     "id": "industrialforegoingextra:fortune_addon_1"
   },
   "processingTime": 200

@@ -7,7 +7,6 @@ import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.yxiao233.industrialforegoingextra.IndustrialForegoingExtra;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEBlocks;
@@ -58,7 +57,7 @@ public class IFEBlockLootTablesProvider {
         protected @NotNull Iterable<Block> getKnownBlocks() {
             ArrayList<Block> list = new ArrayList<>();
             BuiltInRegistries.BLOCK.forEach(block ->{
-                if (!block.getLootTable().equals(BuiltInLootTables.EMPTY) && BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(IndustrialForegoingExtra.MODID)){
+                if (block.getLootTable().isPresent() && BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(IndustrialForegoingExtra.MODID)){
                     list.add(block);
                 }
             });

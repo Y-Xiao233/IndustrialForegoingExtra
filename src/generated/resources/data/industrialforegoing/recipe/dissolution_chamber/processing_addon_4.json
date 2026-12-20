@@ -1,48 +1,26 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:processing_addon_4"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:processing_addon_4"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:glass_panes/colorless"
-    },
-    {
-      "item": "industrialforegoingextra:processing_addon_3"
-    },
-    {
-      "tag": "c:gears/sculk"
-    },
-    {
-      "tag": "c:gears/sculk"
-    },
-    {
-      "item": "minecraft:furnace"
-    },
-    {
-      "item": "minecraft:crafting_table"
-    }
+    "#c:dusts/redstone",
+    "#c:dusts/redstone",
+    "#c:glass_panes/colorless",
+    "industrialforegoingextra:processing_addon_3",
+    "#c:gears/sculk",
+    "#c:gears/sculk",
+    "minecraft:furnace",
+    "minecraft:crafting_table"
   ],
   "inputFluid": {
     "amount": 1000,
-    "fluid": "industrialforegoing:ether_gas"
+    "ingredient": "industrialforegoing:ether_gas"
   },
   "output": {
-    "components": {
-      "titanium:augments": {
-        "Processing": 5.0
-      }
-    },
-    "count": 1,
     "id": "industrialforegoingextra:processing_addon_4"
   },
   "processingTime": 200

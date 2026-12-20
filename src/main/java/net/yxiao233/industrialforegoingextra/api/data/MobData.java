@@ -5,11 +5,11 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.*;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -68,8 +68,7 @@ public class MobData {
     }
 
     public void update(ItemStack card, String entity, double delta){
-        entities.get(entity).getAndAdd(delta);
-        card.set(IFEDataComponents.MOB_DATA,of(entities));
+        put(card, entity, entities.get(entity).get() + delta);
     }
 
     public void update(ItemStack card, LivingEntity entity, double delta){
@@ -77,8 +76,9 @@ public class MobData {
     }
 
     public void put(ItemStack card, String entity, double efficiency){
-        entities.put(entity,new AtomicDouble(efficiency));
-        card.set(IFEDataComponents.MOB_DATA,of(entities));
+        var updated = new HashMap<>(entities);
+        updated.put(entity, new AtomicDouble(efficiency));
+        card.set(IFEDataComponents.MOB_DATA, of(updated));
     }
 
     public void put(ItemStack card, LivingEntity entity, double efficiency){
@@ -99,7 +99,7 @@ public class MobData {
 
     public void appendHoverTip(List<Component> tooltips){
         tooltips.add(Component.translatable("data_type.industrialforegoingextra.mob").withStyle(ChatFormatting.GOLD));
-        this.entities.forEach((entity, efficiency) -> tooltips.add(Component.translatable(Util.makeDescriptionId("entity", ResourceLocation.parse(entity))).append(Component.literal(": " + (int) efficiency.get()))));
+        this.entities.forEach((entity, efficiency) -> tooltips.add(Component.translatable(Util.makeDescriptionId("entity", Identifier.parse(entity))).append(Component.literal(": " + (int) efficiency.get()))));
     }
 
     public boolean equals(Object other) {

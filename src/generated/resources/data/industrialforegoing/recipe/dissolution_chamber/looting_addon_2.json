@@ -1,48 +1,26 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:looting_addon_2"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:looting_addon_2"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:glass_panes/colorless"
-    },
-    {
-      "item": "industrialforegoingextra:looting_addon_1"
-    },
-    {
-      "tag": "c:gears/diamond"
-    },
-    {
-      "tag": "c:gears/diamond"
-    },
-    {
-      "tag": "c:storage_blocks/emerald"
-    },
-    {
-      "item": "industrialforegoingextra:dragon_star"
-    }
+    "#c:dusts/redstone",
+    "#c:dusts/redstone",
+    "#c:glass_panes/colorless",
+    "industrialforegoingextra:looting_addon_1",
+    "#c:gears/diamond",
+    "#c:gears/diamond",
+    "#c:storage_blocks/emerald",
+    "industrialforegoingextra:dragon_star"
   ],
   "inputFluid": {
     "amount": 1000,
-    "fluid": "industrialforegoing:latex"
+    "ingredient": "industrialforegoing:latex"
   },
   "output": {
-    "components": {
-      "titanium:augments": {
-        "Looting": 3.0
-      }
-    },
-    "count": 1,
     "id": "industrialforegoingextra:looting_addon_2"
   },
   "processingTime": 200

@@ -37,7 +37,7 @@ public class LiquidSculkMatterInstance extends AnimateFluidInstance {
 
         public static void tick(Level level, BlockPos blockPos, FluidState fluidState, RandomSource randomSource){
             BlockPos blockpos = blockPos.above();
-            if (level.getBlockState(blockpos).isAir() && !level.getBlockState(blockpos).isSolidRender(level, blockpos)) {
+            if (level.getBlockState(blockpos).isAir() && !level.getBlockState(blockpos).isSolidRender()) {
                 if (LiquidSculkMatterConfig.isFluidGenerateParticles) {
                     double d0 = (double)blockPos.getX() + randomSource.nextDouble();
                     double d1 = (double)blockPos.getY() + 1.0;

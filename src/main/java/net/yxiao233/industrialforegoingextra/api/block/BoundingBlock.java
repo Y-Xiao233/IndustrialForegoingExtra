@@ -1,10 +1,10 @@
 package net.yxiao233.industrialforegoingextra.api.block;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -22,14 +22,14 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.yxiao233.industrialforegoingextra.IndustrialForegoingExtra;
 import net.yxiao233.industrialforegoingextra.api.tile.BoundingTile;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -84,10 +84,10 @@ public class BoundingBlock extends Block implements EntityBlock {
 
     @NotNull
     @Override
-    protected ItemInteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
+    protected InteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
         BlockPos mainPos = getMainBlockPos(world, pos);
         if (mainPos == null) {
-            return ItemInteractionResult.FAIL;
+            return InteractionResult.FAIL;
         }
         return world.getBlockState(mainPos).useItemOn(stack, world, player, hand, withHitResultForMain(hit, mainPos));
     }
@@ -100,33 +100,19 @@ public class BoundingBlock extends Block implements EntityBlock {
         return new BlockHitResult(location, hit.getDirection(), mainPos, hit.isInside());
     }
 
-    @Override
-    public void onRemove(BlockState state, @NotNull Level world, @NotNull BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock())) {
-            BlockPos mainPos = getMainBlockPos(world, pos);
-            if (mainPos != null) {
-                BlockState mainState = world.getBlockState(mainPos);
-                if (!mainState.isAir()) {
-                    world.removeBlock(mainPos, false);
-                }
-            }
-            super.onRemove(state, world, pos, newState, movedByPiston);
-        }
-    }
-
     @NotNull
     @Override
-    public ItemStack getCloneItemStack(@NotNull BlockState state, @NotNull HitResult target, @NotNull LevelReader world, @NotNull BlockPos pos, @NotNull Player player) {
+    public ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state, boolean includeData, Player player) {
         BlockPos mainPos = getMainBlockPos(world, pos);
         if (mainPos == null) {
             return ItemStack.EMPTY;
         }
         BlockState mainState = world.getBlockState(mainPos);
-        return mainState.getBlock().getCloneItemStack(mainState, target, world, mainPos, player);
+        return mainState.getBlock().getCloneItemStack(world, mainPos, mainState, includeData, player);
     }
 
     @Override
-    public boolean onDestroyedByPlayer(@NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Player player, boolean willHarvest,
+    public boolean onDestroyedByPlayer(@NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Player player, ItemStack tool, boolean willHarvest,
           @NotNull FluidState fluidState) {
         if (willHarvest) {
             return true;
@@ -135,10 +121,10 @@ public class BoundingBlock extends Block implements EntityBlock {
         if (mainPos != null) {
             BlockState mainState = world.getBlockState(mainPos);
             if (!mainState.isAir()) {
-                return mainState.onDestroyedByPlayer(world, mainPos, player, false, mainState.getFluidState());
+                return mainState.onDestroyedByPlayer(world, mainPos, player, tool, false, mainState.getFluidState());
             }
         }
-        return super.onDestroyedByPlayer(state, world, pos, player, false, fluidState);
+        return super.onDestroyedByPlayer(state, world, pos, player, tool, false, fluidState);
     }
 
     @NotNull
@@ -156,7 +142,7 @@ public class BoundingBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected void onExplosionHit(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Explosion explosion,
+    protected void onExplosionHit(@NotNull BlockState state, @NotNull ServerLevel level, @NotNull BlockPos pos, @NotNull Explosion explosion,
           @NotNull BiConsumer<ItemStack, BlockPos> dropConsumer) {
         BlockPos mainPos = getMainBlockPos(level, pos);
         if (mainPos == null) {
@@ -192,13 +178,13 @@ public class BoundingBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected void neighborChanged(@NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Block neighborBlock, @NotNull BlockPos neighborPos, boolean movedByPiston) {
+    protected void neighborChanged(@NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
         if (world.getBlockEntity(pos) instanceof BoundingTile tile) {
             tile.onNeighborChange(world);
         }
         BlockPos mainPos = getMainBlockPos(world, pos);
         if (mainPos != null) {
-            world.getBlockState(mainPos).handleNeighborChanged(world, mainPos, neighborBlock, neighborPos, movedByPiston);
+            world.getBlockState(mainPos).handleNeighborChanged(world, mainPos, neighborBlock, orientation, movedByPiston);
         }
     }
 
@@ -208,8 +194,8 @@ public class BoundingBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected int getAnalogOutputSignal(@NotNull BlockState blockState, @NotNull Level world, @NotNull BlockPos pos) {
-        if (!world.isClientSide) {
+    protected int getAnalogOutputSignal(BlockState blockState, Level world, BlockPos pos, Direction direction) {
+        if (!world.isClientSide()) {
             if (world.getBlockEntity(pos) instanceof BoundingTile tile) {
                 return tile.getComparatorSignal();
             }
@@ -261,8 +247,8 @@ public class BoundingBlock extends Block implements EntityBlock {
 
     @NotNull
     @Override
-    protected VoxelShape getOcclusionShape(@NotNull BlockState state, @NotNull BlockGetter world, @NotNull BlockPos pos) {
-        return proxyShape(world, pos, null, (s, level, p, ctx) -> s.getOcclusionShape(level, p));
+    protected VoxelShape getOcclusionShape(BlockState state) {
+        return Shapes.empty();
     }
 
     @NotNull

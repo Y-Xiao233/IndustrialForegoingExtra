@@ -1,48 +1,26 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:speed_addon_5"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:speed_addon_5"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:glass_panes/colorless"
-    },
-    {
-      "item": "industrialforegoingextra:speed_addon_4"
-    },
-    {
-      "item": "minecraft:nether_star"
-    },
-    {
-      "item": "minecraft:nether_star"
-    },
-    {
-      "item": "minecraft:sugar"
-    },
-    {
-      "item": "minecraft:sugar"
-    }
+    "#c:dusts/redstone",
+    "#c:dusts/redstone",
+    "#c:glass_panes/colorless",
+    "industrialforegoingextra:speed_addon_4",
+    "minecraft:nether_star",
+    "minecraft:nether_star",
+    "minecraft:sugar",
+    "minecraft:sugar"
   ],
   "inputFluid": {
     "amount": 1000,
-    "fluid": "industrialforegoingextra:liquid_sculk_matter"
+    "ingredient": "industrialforegoingextra:liquid_sculk_matter"
   },
   "output": {
-    "components": {
-      "titanium:augments": {
-        "Speed": 6.0
-      }
-    },
-    "count": 1,
     "id": "industrialforegoingextra:speed_addon_5"
   },
   "processingTime": 200

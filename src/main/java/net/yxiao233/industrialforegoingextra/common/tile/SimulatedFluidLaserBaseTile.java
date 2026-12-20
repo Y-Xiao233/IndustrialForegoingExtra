@@ -11,7 +11,6 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.yxiao233.industrialforegoingextra.api.addon.IFEAddonType;
 import net.yxiao233.industrialforegoingextra.api.block.ISimulatedMachine;
 import net.yxiao233.industrialforegoingextra.api.data.FluidData;
@@ -22,7 +21,9 @@ import net.yxiao233.industrialforegoingextra.common.item.IFEFortuneAddonItem;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEBlocks;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEDataComponents;
 import net.yxiao233.industrialforegoingextra.util.AugmentInventoryHelper;
+import net.yxiao233.industrialforegoingextra.util.MachineTransfer;
 import net.yxiao233.industrialforegoingextra.util.SimulatedMachineEfficiencyHelper;
+import net.yxiao233.industrialforegoingextra.util.StackData;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -60,8 +61,8 @@ public class SimulatedFluidLaserBaseTile extends IndustrialWorkingTile<Simulated
                 FluidData fluidData = card.get(IFEDataComponents.FLUID_DATA);
                 if(fluidData != null){
                     fluidData.getTags().forEach(tag ->{
-                        FluidStack fluidStack = FluidStack.parseOptional(level.registryAccess(),tag.getCompound("fluid"));
-                        double efficiency = tag.getDouble("efficiency");
+                        FluidStack fluidStack = StackData.fluid(level.registryAccess(),tag.getCompoundOrEmpty("fluid"));
+                        double efficiency = tag.getDoubleOr("efficiency", 0);
                         ((SimulatedCard) card.getItem()).updateFluidData(level,card,fluidStack,1);
                         applyOutput(fluidStack,efficiency);
                         worked.set(true);
@@ -69,6 +70,7 @@ public class SimulatedFluidLaserBaseTile extends IndustrialWorkingTile<Simulated
                 }
             }
         }
+        if (worked.get()) this.simulated.setStackInSlot(0, card);
         return worked.get() ? new WorkAction(1.0f,SimulatedFluidLaserBaseConfig.powerPerOperation) : ignore;
     }
 
@@ -77,7 +79,7 @@ public class SimulatedFluidLaserBaseTile extends IndustrialWorkingTile<Simulated
         int multiple = SimulatedMachineEfficiencyHelper.getMultiple(efficiency,tier);
 
         int amount = fluidStack.copy().getAmount();
-        this.output.fillForced(fluidStack.copyWithAmount(multiple * amount), IFluidHandler.FluidAction.EXECUTE);
+        MachineTransfer.fill(this.output, fluidStack.copyWithAmount(multiple * amount), false);
     }
 
     @Override

@@ -23,9 +23,9 @@ public class ModuleBeeRegistries {
     }
 
     public static void registryJeiCatalyst(IRecipeCatalystRegistration registration){
-        registration.addRecipeCatalyst(BEE_CONVERTER, ProductiveBeesJeiPlugin.BEE_CONVERSION_TYPE);
-        registration.addRecipeCatalyst(BEE_SPAWNER, ProductiveBeesJeiPlugin.BEE_SPAWNING_TYPE);
-        registration.addRecipeCatalyst(BEE_FISHING_DEVICE, ProductiveBeesJeiPlugin.BEE_FISHING_TYPE);
-        registration.addRecipeCatalyst(BREEDING_CHAMBER, ProductiveBeesJeiPlugin.BEE_BREEDING_TYPE);
+        registration.addCraftingStation(ProductiveBeesJeiPlugin.BEE_CONVERSION_TYPE, BEE_CONVERTER);
+        registration.addCraftingStation(ProductiveBeesJeiPlugin.BEE_SPAWNING_TYPE, BEE_SPAWNER);
+        registration.addCraftingStation(ProductiveBeesJeiPlugin.BEE_FISHING_TYPE, BEE_FISHING_DEVICE);
+        registration.addCraftingStation(ProductiveBeesJeiPlugin.BEE_BREEDING_TYPE, BREEDING_CHAMBER);
     }
 }

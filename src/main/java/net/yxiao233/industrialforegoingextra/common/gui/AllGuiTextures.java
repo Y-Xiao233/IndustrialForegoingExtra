@@ -1,7 +1,7 @@
 package net.yxiao233.industrialforegoingextra.common.gui;
 
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import net.yxiao233.industrialforegoingextra.IndustrialForegoingExtra;
 
 public enum AllGuiTextures implements ScreenElement {
@@ -30,11 +30,11 @@ public enum AllGuiTextures implements ScreenElement {
     ;
     //Other
 
-    public final ResourceLocation location;
+    public final Identifier location;
     public final int width, height;
     public final int startX, startY;
     private AllGuiTextures(String location, int startX, int startY, int width, int height) {
-        this.location = ResourceLocation.fromNamespaceAndPath(IndustrialForegoingExtra.MODID, "textures/gui/" + location + ".png");
+        this.location = Identifier.fromNamespaceAndPath(IndustrialForegoingExtra.MODID, "textures/gui/" + location + ".png");
         this.width = width;
         this.height = height;
         this.startX = startX;
@@ -42,7 +42,7 @@ public enum AllGuiTextures implements ScreenElement {
     }
 
     private AllGuiTextures(int startX, int startY, int width, int height) {
-        this.location = ResourceLocation.fromNamespaceAndPath(IndustrialForegoingExtra.MODID, "textures/gui/widgets.png");
+        this.location = Identifier.fromNamespaceAndPath(IndustrialForegoingExtra.MODID, "textures/gui/widgets.png");
         this.width = width;
         this.height = height;
         this.startX = startX;
@@ -50,24 +50,23 @@ public enum AllGuiTextures implements ScreenElement {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int x, int y) {
-        guiGraphics.blit(location, x, y, startX, startY, width, height);
+    public void render(GuiGraphicsExtractor guiGraphics, int x, int y) {
+        guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, location, x, y, startX, startY, width, height, 256, 256);
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int x, int y, int extraValue, ExtraType extraType) {
+    public void render(GuiGraphicsExtractor guiGraphics, int x, int y, int extraValue, ExtraType extraType) {
         if(extraType == ExtraType.HEIGHT){
-            guiGraphics.blit(location, x, y, startX, startY, width, extraValue);
+            guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, location, x, y, startX, startY, width, extraValue, 256, 256);
         }else{
-            guiGraphics.blit(location, x, y, startX, startY, extraValue, height);
+            guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, location, x, y, startX, startY, extraValue, height, 256, 256);
         }
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int x, int y, int width, int height) {
-        guiGraphics.blit(location, x, y, startX, startY, width, height);
+    public void render(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height) {
+        guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, location, x, y, startX, startY, width, height, 256, 256);
     }
-
 
     @Override
     public int getWidth() {

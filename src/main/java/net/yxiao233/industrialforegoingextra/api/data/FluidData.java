@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEDataComponents;
 import net.yxiao233.industrialforegoingextra.util.CodecHelper;
+import net.yxiao233.industrialforegoingextra.util.StackData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +28,7 @@ public class FluidData {
     public FluidData(Level level, FluidStack fluidStack, double efficiency){
         CompoundTag tag = new CompoundTag();
         tag.putString("id",toString(fluidStack));
-        tag.put("fluid",fluidStack.saveOptional(level.registryAccess()));
+        tag.put("fluid",StackData.save(fluidStack, level.registryAccess()));
         tag.putDouble("efficiency",efficiency);
         tags.add(tag);
     }
@@ -49,16 +50,17 @@ public class FluidData {
     }
 
     public void update(ItemStack card, FluidStack fluidStack, double delta){
-        tags.forEach(tag ->{
+        List<CompoundTag> updated = tags.stream().map(CompoundTag::copy).toList();
+        updated.forEach(tag ->{
             if(tag.contains("id")){
-                String id = tag.getString("id");
+                String id = tag.getStringOr("id", "");
                 if(id.equals(toString(fluidStack))){
-                    double efficiency = tag.getDouble("efficiency");
+                    double efficiency = tag.getDoubleOr("efficiency", 0);
                     tag.putDouble("efficiency",efficiency + delta);
                 }
             }
         });
-        card.set(IFEDataComponents.FLUID_DATA,of(tags));
+        card.set(IFEDataComponents.FLUID_DATA, of(updated));
     }
 
     public void put(Level level, ItemStack card, FluidStack fluidStack, double efficiency){
@@ -69,7 +71,7 @@ public class FluidData {
         }
         CompoundTag tag = new CompoundTag();
         tag.putString("id",toString(fluidStack));
-        tag.put("fluid",fluidStack.saveOptional(level.registryAccess()));
+        tag.put("fluid",StackData.save(fluidStack, level.registryAccess()));
         tag.putDouble("efficiency",efficiency);
         newList.add(tag);
         card.set(IFEDataComponents.FLUID_DATA,of(newList));
@@ -78,7 +80,7 @@ public class FluidData {
         boolean contains = false;
         for (CompoundTag tag : tags) {
             if (tag.contains("id")) {
-                contains = tag.getString("id").equals(toString(fluidStack));
+                contains = tag.getStringOr("id", "").equals(toString(fluidStack));
                 if (contains) {
                     break;
                 }
@@ -94,8 +96,8 @@ public class FluidData {
     public void appendHoverTip(HolderLookup.Provider provider, List<Component> tooltips){
         tooltips.add(Component.translatable("data_type.industrialforegoingextra.fluid").withStyle(ChatFormatting.GOLD));
         this.tags.forEach(tag -> {
-            FluidStack fluidStack = FluidStack.parseOptional(provider,tag.getCompound("fluid"));
-            double efficiency = tag.getDouble("efficiency");
+            FluidStack fluidStack = StackData.fluid(provider,tag.getCompoundOrEmpty("fluid"));
+            double efficiency = tag.getDoubleOr("efficiency", 0);
             tooltips.add(Component.translatable(fluidStack.getDescriptionId()).append(Component.literal(": " + (int) efficiency)));
         });
     }

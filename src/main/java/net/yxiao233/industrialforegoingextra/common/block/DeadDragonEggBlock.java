@@ -3,12 +3,10 @@ package net.yxiao233.industrialforegoingextra.common.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DragonEggBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -29,16 +27,15 @@ public class DeadDragonEggBlock extends DragonEggBlock {
         return super.useWithoutItem(state, level, pos, player, hitResult);
     }
 
-
     @Override
-    protected @NotNull ItemInteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hitResult) {
+    protected @NotNull InteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hitResult) {
         if(level.isClientSide()){
             return super.useItemOn(stack,state,level, pos, player, hand, hitResult);
         }
 
         if(stack.is(IFEItems.DRAGON_STAR)){
             level.setBlock(hitResult.getBlockPos(), Blocks.DRAGON_EGG.defaultBlockState(),3);
-            return ItemInteractionResult.CONSUME;
+            return InteractionResult.CONSUME;
         }else{
             return super.useItemOn(stack,state,level, pos, player, hand, hitResult);
         }

@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:advanced_mob_imprisonment_tool"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:advanced_mob_imprisonment_tool"
     }
   ],
   "parent": "minecraft:recipes/root",

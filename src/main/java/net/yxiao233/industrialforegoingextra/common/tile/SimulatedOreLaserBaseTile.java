@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.yxiao233.industrialforegoingextra.api.addon.IFEAddonType;
 import net.yxiao233.industrialforegoingextra.api.block.ISimulatedMachine;
 import net.yxiao233.industrialforegoingextra.api.component.BigSidedInventoryComponent;
@@ -22,6 +21,7 @@ import net.yxiao233.industrialforegoingextra.common.registry.IFEBlocks;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEDataComponents;
 import net.yxiao233.industrialforegoingextra.util.AugmentInventoryHelper;
 import net.yxiao233.industrialforegoingextra.util.SimulatedMachineEfficiencyHelper;
+import net.yxiao233.industrialforegoingextra.util.StackData;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -68,8 +68,8 @@ public class SimulatedOreLaserBaseTile extends IndustrialWorkingTile<SimulatedOr
                 OreData oreData = card.get(IFEDataComponents.ORE_DATA);
                 if(oreData != null){
                     oreData.getTags().forEach(tag ->{
-                        ItemStack ore = ItemStack.parseOptional(level.registryAccess(),tag.getCompound("item"));
-                        double efficiency = tag.getDouble("efficiency");
+                        ItemStack ore = StackData.item(level.registryAccess(),tag.getCompoundOrEmpty("item"));
+                        double efficiency = tag.getDoubleOr("efficiency", 0);
                         ((SimulatedCard) card.getItem()).updateOreData(level,card,ore,1);
                         applyOutput(ore,efficiency);
                         worked.set(true);
@@ -77,6 +77,7 @@ public class SimulatedOreLaserBaseTile extends IndustrialWorkingTile<SimulatedOr
                 }
             }
         }
+        if (worked.get()) this.simulated.setStackInSlot(0, card);
         return worked.get() ? new WorkAction(1.0f,SimulatedOreLaserBaseConfig.powerPerOperation) : ignore;
     }
 
@@ -85,7 +86,7 @@ public class SimulatedOreLaserBaseTile extends IndustrialWorkingTile<SimulatedOr
         int multiple = SimulatedMachineEfficiencyHelper.getMultiple(efficiency,tier);
 
         int count = ore.copy().getCount();
-        ItemHandlerHelper.insertItem(this.output, ore.copyWithCount(multiple * count), false);
+        ItemStackUtils.insertForced(this.output, ore.copyWithCount(multiple * count), false);
     }
 
     @Override

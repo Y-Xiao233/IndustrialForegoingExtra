@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "minecraft:blackstone"
+      "type": "neoforge:registered",
+      "value": "minecraft:blackstone"
     }
   ],
   "type": "industrialforegoingextra:infuser",

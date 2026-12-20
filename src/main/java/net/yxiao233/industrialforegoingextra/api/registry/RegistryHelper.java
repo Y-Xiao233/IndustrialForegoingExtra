@@ -26,13 +26,12 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.yxiao233.industrialforegoingextra.IndustrialForegoingExtra;
 import net.yxiao233.industrialforegoingextra.api.addon.AddonMap;
 import net.yxiao233.industrialforegoingextra.api.addon.IAddonType;
-import net.yxiao233.industrialforegoingextra.api.block.IBoundingBlockProvider;
 import net.yxiao233.industrialforegoingextra.api.block.MultiBlock;
-import net.yxiao233.industrialforegoingextra.util.BigBlockCapabilitiesHelper;
-import net.yxiao233.industrialforegoingextra.api.item.BigIndustrialBlockItem;
 import net.yxiao233.industrialforegoingextra.api.fluid.fluid.AnimateFluidInstance;
 import net.yxiao233.industrialforegoingextra.api.fluid.fluid.BaseFluidInstance;
+import net.yxiao233.industrialforegoingextra.api.item.BigIndustrialBlockItem;
 import net.yxiao233.industrialforegoingextra.util.AnnotationUtil;
+import net.yxiao233.industrialforegoingextra.util.BigBlockCapabilitiesHelper;
 import org.apache.commons.lang3.IntegerRange;
 
 import java.lang.reflect.Field;
@@ -69,7 +68,7 @@ public class RegistryHelper {
 
     public static DeferredHolder<Item, Item> simpleItem(DeferredRegistryHelper helper, String name, boolean addToTab){
         return helper.registerGeneric(Registries.ITEM,name,() -> {
-            Item item = new Item(new Item.Properties());
+            Item item = new Item(DeferredRegistryHelper.applyItemRegistrationId(new Item.Properties()));
             if(addToTab){
                 IndustrialForegoingExtra.TAB.getTabList().add(item);
             }
@@ -79,7 +78,7 @@ public class RegistryHelper {
 
     public static DeferredHolder<Item, Item> simpleItem(DeferredRegistryHelper helper, String name, PropertiesCallBack callBack){
         return helper.registerGeneric(Registries.ITEM,name,() -> {
-            Item item = new Item(callBack.apply(new Item.Properties()));
+            Item item = new Item(callBack.apply(DeferredRegistryHelper.applyItemRegistrationId(new Item.Properties())));
             IndustrialForegoingExtra.TAB.getTabList().add(item);
             return item;
         });
@@ -100,15 +99,15 @@ public class RegistryHelper {
     }
 
     public static DeferredHolder<Block, Block> simpleBlockWithItem(DeferredRegistryHelper helper, String name){
-        return helper.registerBlockWithItem(name,() -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)),(block) -> () -> new BlockItem(block.get(),new Item.Properties()), IndustrialForegoingExtra.TAB);
+        return helper.registerBlockWithItem(name,() -> new Block(DeferredRegistryHelper.applyBlockRegistrationId(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK))),(block) -> () -> new BlockItem(block.get(),DeferredRegistryHelper.applyItemRegistrationId(new Item.Properties())), IndustrialForegoingExtra.TAB);
     }
 
     public static DeferredHolder<Block, Block> simpleBlockWithItem(DeferredRegistryHelper helper, String name, PropertiesCallBack callBack){
-        return helper.registerBlockWithItem(name,() -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)),(block) -> () -> new BlockItem(block.get(),callBack.apply(new Item.Properties())), IndustrialForegoingExtra.TAB);
+        return helper.registerBlockWithItem(name,() -> new Block(DeferredRegistryHelper.applyBlockRegistrationId(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK))),(block) -> () -> new BlockItem(block.get(),callBack.apply(DeferredRegistryHelper.applyItemRegistrationId(new Item.Properties()))), IndustrialForegoingExtra.TAB);
     }
 
     public static DeferredHolder<Block, Block> blockWithItem(DeferredRegistryHelper helper, String name, BlockCallBack blockCallBack, Function<DeferredHolder<Block, Block>, Supplier<Item>> itemFunction){
-        return helper.registerBlockWithItem(name,() -> blockCallBack.apply(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)),itemFunction,IndustrialForegoingExtra.TAB);
+        return helper.registerBlockWithItem(name,() -> blockCallBack.apply(DeferredRegistryHelper.applyBlockRegistrationId(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK))),itemFunction,IndustrialForegoingExtra.TAB);
     }
 
     public static DeferredHolder<Block, Block> blockWithItem(DeferredRegistryHelper helper, String name, Supplier<Block> blockSupplier, Function<DeferredHolder<Block, Block>, Supplier<Item>> itemFunction){
@@ -116,15 +115,15 @@ public class RegistryHelper {
     }
 
     public static DeferredHolder<Block, Block> blockWithItem(DeferredRegistryHelper helper, String name, Supplier<Block> blockSupplier, PropertiesCallBack callBack){
-        return helper.registerBlockWithItem(name,blockSupplier,(block) -> () -> new BlockItem(block.get(),callBack.apply(new Item.Properties())),IndustrialForegoingExtra.TAB);
+        return helper.registerBlockWithItem(name,blockSupplier,(block) -> () -> new BlockItem(block.get(),callBack.apply(DeferredRegistryHelper.applyItemRegistrationId(new Item.Properties()))),IndustrialForegoingExtra.TAB);
     }
 
     public static DeferredHolder<Block, Block> blockWithItem(DeferredRegistryHelper helper, String name, BlockCallBack blockCallBack, PropertiesCallBack callBack){
-        return helper.registerBlockWithItem(name,() -> blockCallBack.apply(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)),(block) -> () -> new BlockItem(block.get(),callBack.apply(new Item.Properties())),IndustrialForegoingExtra.TAB);
+        return helper.registerBlockWithItem(name,() -> blockCallBack.apply(DeferredRegistryHelper.applyBlockRegistrationId(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK))),(block) -> () -> new BlockItem(block.get(),callBack.apply(DeferredRegistryHelper.applyItemRegistrationId(new Item.Properties()))),IndustrialForegoingExtra.TAB);
     }
 
     public static DeferredHolder<Block, Block> blockWithItem(DeferredRegistryHelper helper, String name, BlockCallBack blockCallBack){
-        return helper.registerBlockWithItem(name,() -> blockCallBack.apply(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)),(block) -> () -> new BlockItem(block.get(),new Item.Properties()),IndustrialForegoingExtra.TAB);
+        return helper.registerBlockWithItem(name,() -> blockCallBack.apply(DeferredRegistryHelper.applyBlockRegistrationId(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK))),(block) -> () -> new BlockItem(block.get(),DeferredRegistryHelper.applyItemRegistrationId(new Item.Properties())),IndustrialForegoingExtra.TAB);
     }
 
     public static BlockWithTile blockWithTileItem(DeferredRegistryHelper helper, String name, Supplier<BasicTileBlock<?>> blockSupplier){
@@ -140,7 +139,7 @@ public class RegistryHelper {
     public static BlockWithTile bigBlockWithTileItem(DeferredRegistryHelper helper, String name, Supplier<MultiBlock<?>> blockSupplier){
         IEventBus eventBus = ModList.get().getModContainerById(IndustrialForegoingExtra.MODID).orElseThrow().getEventBus();
         DeferredHolder<Block, Block> blockRegistryObject = helper.registerBlockWithItem(name, blockSupplier, (block) -> () -> new BigIndustrialBlockItem(block.get(),IndustrialForegoingExtra.TAB), IndustrialForegoingExtra.TAB);
-        DeferredHolder<BlockEntityType<?>, BlockEntityType<?>> type = helper.registerBlockEntityType(name, () -> BlockEntityType.Builder.of(((BasicTileBlock<?>)blockRegistryObject.get()).getTileEntityFactory(), new Block[]{blockRegistryObject.get()}).build(null));
+        DeferredHolder<BlockEntityType<?>, BlockEntityType<?>> type = helper.registerBlockEntityType(name, () -> new BlockEntityType<>(((BasicTileBlock<?>)blockRegistryObject.get()).getTileEntityFactory(), new Block[]{blockRegistryObject.get()}));
         if(eventBus != null){
             eventBus.addListener(RegisterCapabilitiesEvent.class, event -> BigBlockCapabilitiesHelper.registryCapabilities(event,type));
         }
@@ -173,7 +172,7 @@ public class RegistryHelper {
 
     public static <T extends Recipe<?>> DeferredRecipe<T> codecRecipe(DeferredRegistryHelper helper, String name, Class<T> clazz, MapCodec<T> codec){
         DeferredHolder<RecipeType<?>, RecipeType<?>> type = helper.registerGeneric(Registries.RECIPE_TYPE,name,() -> RecipeType.simple(IndustrialForegoingExtra.makeId(name)));
-        DeferredHolder<RecipeSerializer<?>, RecipeSerializer<T>> serializer = helper.registerTyped(Registries.RECIPE_SERIALIZER,name, () -> new CodecRecipeSerializer<>(clazz,type,codec));
+        DeferredHolder<RecipeSerializer<?>, RecipeSerializer<T>> serializer = helper.registerTyped(Registries.RECIPE_SERIALIZER,name, () -> CodecRecipeSerializer.create(clazz,type,codec));
         return new DeferredRecipe<>(IndustrialForegoingExtra.makeId(name),serializer,type);
     }
 

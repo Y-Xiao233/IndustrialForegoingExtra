@@ -1,7 +1,6 @@
 package net.yxiao233.industrialforegoingextra.util;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -10,9 +9,9 @@ import java.util.List;
 public class TooltipHelper {
     public static boolean getKeyType(KeyType keyType) {
         return switch (keyType) {
-            case SHIFT -> Screen.hasShiftDown();
-            case ALT -> Screen.hasAltDown();
-            case CONTROL -> Screen.hasControlDown();
+            case SHIFT -> net.minecraft.client.Minecraft.getInstance().hasShiftDown();
+            case ALT -> net.minecraft.client.Minecraft.getInstance().hasAltDown();
+            case CONTROL -> net.minecraft.client.Minecraft.getInstance().hasControlDown();
         };
     }
 
@@ -50,12 +49,12 @@ public class TooltipHelper {
     }
 
     public static String itemIdToKey(ItemStack itemStack, int index) {
-        String rawKey = itemStack.getDescriptionId();
+        String rawKey = itemStack.getItem().getDescriptionId();
         return "tooltip" + rawKey.substring(rawKey.indexOf(".")) + index;
     }
 
     public static String itemIdToKey(ItemStack itemStack, String prefix){
-        String rawKey = itemStack.getDescriptionId();
+        String rawKey = itemStack.getItem().getDescriptionId();
         return "tooltip" + rawKey.substring(rawKey.indexOf(".")) + prefix;
     }
 
@@ -149,7 +148,7 @@ public class TooltipHelper {
     }
 
     public static String itemIdToKey(ItemStack itemStack) {
-        String rawKey = itemStack.getDescriptionId();
+        String rawKey = itemStack.getItem().getDescriptionId();
         return "tooltip" + rawKey.substring(rawKey.indexOf("."));
     }
 

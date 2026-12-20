@@ -17,37 +17,30 @@ import javax.annotation.Nullable;
 public abstract class IFEAddonItem extends AddonItem implements ISpecialCreativeTabItem {
     private final int tier;
     private final IAddonType type;
-    public IFEAddonItem(IAddonType type, int tier) {
-        super(type.getTypeId() + "_addon_tier" + (tier > 0 ? "_" + tier : ""), IndustrialForegoingExtra.TAB, new Properties().stacksTo(16));
+    protected IFEAddonItem(IAddonType type, int tier, Properties properties, float formula) {
+        super(type.getTypeId() + "_addon_tier" + (tier > 0 ? "_" + tier : ""), IndustrialForegoingExtra.TAB, properties.stacksTo(16)
+                .component(AugmentWrapper.ATTACHMENT.get(), java.util.Map.of(type.getAugmentType().getType(), formula)));
         this.type = type;
         this.tier = tier;
     }
 
     @Override
-    public @NotNull String getDescriptionId() {
-        String var10000 = Component.translatable("item.industrialforegoing.addon").getString();
-        return var10000 + Component.translatable("item.industrialforegoingextra." + this.type.getTypeId()).getString() + (tier > 0 ? Component.translatable("item.industrialforegoing.tier").getString() + this.getTier() + " " : " ");
+    public @NotNull Component getName(ItemStack stack) {
+        var name = Component.translatable("item.industrialforegoing.addon")
+                .append(Component.translatable("item.industrialforegoingextra." + type.getTypeId()));
+        if (tier > 0) name.append(Component.translatable("item.industrialforegoing.tier")).append(Integer.toString(getTier()));
+        return name;
     }
 
     @Override
     public void addToTab(BuildCreativeModeTabContentsEvent event) {
-        ItemStack stack = new ItemStack(this);
-        AugmentWrapper.setType(stack, type.getAugmentType(), this.getFormula());
-        event.accept(stack);
-    }
-
-    @Override
-    public void verifyComponentsAfterLoad(@NotNull ItemStack stack) {
-        super.verifyComponentsAfterLoad(stack);
-        AugmentWrapper.setType(stack, this.getType().getAugmentType(), this.getFormula());
+        event.accept(this);
     }
 
     @Override
     public boolean hasTooltipDetails(@Nullable BasicItem.Key key) {
         return key == null;
     }
-
-    protected abstract float getFormula();
 
     public int getTier(){
         return tier;

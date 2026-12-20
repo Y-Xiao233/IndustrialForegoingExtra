@@ -6,9 +6,7 @@
     }
   ],
   "type": "industrialforegoing:laser_drill_fluid",
-  "catalyst": {
-    "item": "industrialforegoingextra:laser_lens_dragon"
-  },
+  "catalyst": "industrialforegoingextra:laser_lens_dragon",
   "entity_data": {
     "data": {},
     "display": "",
@@ -18,7 +16,7 @@
   },
   "output": {
     "amount": 10,
-    "fluid": "industrialforegoingextra:liquid_dragon_breath"
+    "ingredient": "industrialforegoingextra:liquid_dragon_breath"
   },
   "rarity": [
     {

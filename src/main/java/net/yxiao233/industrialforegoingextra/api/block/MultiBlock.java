@@ -2,6 +2,7 @@ package net.yxiao233.industrialforegoingextra.api.block;
 
 import com.hrznstudio.titanium.block.tile.BasicTile;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -42,11 +43,9 @@ public abstract class MultiBlock<T extends BasicTile<T>> extends IFEBlock<T> imp
     }
 
     @Override
-    public void onRemove(BlockState state, @NotNull Level level, @NotNull BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock())) {
-            BoundingBlockHelper.removeBoundingBlocks(level, pos, state);
-        }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+    public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        BoundingBlockHelper.removeBoundingBlocks(level, pos, state);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     @Override

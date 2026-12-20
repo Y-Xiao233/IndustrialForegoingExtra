@@ -1,48 +1,26 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:heal_addon_2"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:heal_addon_2"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:glass_panes/colorless"
-    },
-    {
-      "item": "industrialforegoingextra:heal_addon_1"
-    },
-    {
-      "tag": "c:gears/diamond"
-    },
-    {
-      "tag": "c:gears/diamond"
-    },
-    {
-      "item": "minecraft:golden_apple"
-    },
-    {
-      "item": "minecraft:golden_carrot"
-    }
+    "#c:dusts/redstone",
+    "#c:dusts/redstone",
+    "#c:glass_panes/colorless",
+    "industrialforegoingextra:heal_addon_1",
+    "#c:gears/diamond",
+    "#c:gears/diamond",
+    "minecraft:golden_apple",
+    "minecraft:golden_carrot"
   ],
   "inputFluid": {
     "amount": 1000,
-    "fluid": "industrialforegoing:latex"
+    "ingredient": "industrialforegoing:latex"
   },
   "output": {
-    "components": {
-      "titanium:augments": {
-        "Heal": 6.0
-      }
-    },
-    "count": 1,
     "id": "industrialforegoingextra:heal_addon_2"
   },
   "processingTime": 200

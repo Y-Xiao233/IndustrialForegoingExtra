@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:dragon_star_block"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:dragon_star_block"
     }
   ],
   "parent": "minecraft:recipes/root",

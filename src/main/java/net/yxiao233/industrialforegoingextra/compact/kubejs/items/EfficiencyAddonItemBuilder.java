@@ -1,13 +1,13 @@
 package net.yxiao233.industrialforegoingextra.compact.kubejs.items;
 
 import dev.latvian.mods.kubejs.item.ItemBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.yxiao233.industrialforegoingextra.common.item.IFEEfficiencyAddonItem;
 
 public class EfficiencyAddonItemBuilder extends ItemBuilder {
     private int tier;
-    public EfficiencyAddonItemBuilder(ResourceLocation i) {
+    public EfficiencyAddonItemBuilder(Identifier i) {
         super(i);
     }
 
@@ -18,6 +18,6 @@ public class EfficiencyAddonItemBuilder extends ItemBuilder {
 
     @Override
     public Item createObject() {
-        return new IFEEfficiencyAddonItem(tier);
+        return new IFEEfficiencyAddonItem(tier, createItemProperties());
     }
 }

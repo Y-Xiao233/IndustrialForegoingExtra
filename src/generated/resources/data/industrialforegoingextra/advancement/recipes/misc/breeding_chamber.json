@@ -1,21 +1,17 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:breeding_chamber"
-    },
-    {
       "type": "neoforge:mod_loaded",
       "modid": "productivebees"
     }
   ],
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_item": {
+    "has_ingredient": {
       "conditions": {
         "items": [
           {
-            "items": "#industrialforegoing:machine_frame/advanced"
+            "items": "productivebees:sturdy_bee_cage"
           }
         ]
       },
@@ -31,7 +27,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_item"
+      "has_ingredient"
     ]
   ],
   "rewards": {

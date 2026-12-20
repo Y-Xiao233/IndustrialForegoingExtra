@@ -1,27 +1,30 @@
 package net.yxiao233.industrialforegoingextra.util;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeInput;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.Level;
-import org.apache.logging.log4j.util.Cast;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.crafting.RecipeMap;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
+import net.yxiao233.industrialforegoingextra.IndustrialForegoingExtra;
 
-import java.util.List;
-
+@EventBusSubscriber(modid = IndustrialForegoingExtra.MODID, value = Dist.CLIENT)
 public class RecipeUtil {
-    public static <T extends Recipe<?>> ResourceLocation getRecipeId(RecipeType<T> type, T recipe){
-        Level level = Minecraft.getInstance().level;
-        if(level != null){
-            List<RecipeHolder<Recipe<RecipeInput>>> recipes = level.getRecipeManager().getAllRecipesFor(Cast.cast(type));
-            for (RecipeHolder<Recipe<RecipeInput>> recipeRecipeHolder : recipes) {
-                if (recipeRecipeHolder.value().equals(Cast.cast(recipe))) {
-                    return recipeRecipeHolder.id();
-                }
-            }
-        }
-        return null;
+    private static RecipeMap recipes = RecipeMap.EMPTY;
+
+    @SubscribeEvent
+    public static void receiveRecipes(RecipesReceivedEvent event) {
+        recipes = event.getRecipeMap();
+    }
+
+    public static RecipeMap clientRecipes() {
+        return recipes;
+    }
+
+    public static <I extends RecipeInput, T extends Recipe<I>> Identifier getRecipeId(RecipeType<T> type, T recipe) {
+        return recipes.byType(type).stream()
+                .filter(holder -> holder.value().equals(recipe))
+                .map(holder -> holder.id().identifier()).findFirst().orElse(null);
     }
 }

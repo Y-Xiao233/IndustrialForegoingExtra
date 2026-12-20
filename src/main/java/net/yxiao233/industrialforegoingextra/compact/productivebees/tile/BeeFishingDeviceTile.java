@@ -1,6 +1,7 @@
 package net.yxiao233.industrialforegoingextra.compact.productivebees.tile;
 
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
+import com.buuz135.industrial.utils.ItemStackUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
 import com.hrznstudio.titanium.component.inventory.SidedInventoryComponent;
@@ -9,7 +10,6 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.yxiao233.industrialforegoingextra.compact.productivebees.ModuleBeeRegistries;
 import net.yxiao233.industrialforegoingextra.compact.productivebees.ProductiveBeesHelper;
 import org.jetbrains.annotations.NotNull;
@@ -68,8 +68,8 @@ public class BeeFishingDeviceTile extends IndustrialProcessingTile<BeeFishingDev
         return () ->{
             ItemStack output = ProductiveBeesHelper.getBeeFishingRecipeOutput(level);
             if(output != null){
-                ItemHandlerHelper.insertItem(this.output,output,false);
-                this.input.getStackInSlot(0).shrink(1);
+                ItemStackUtils.insertForced(this.output,output,false);
+                ItemStackUtils.extractForced(this.input, 0, 1);
             }
         };
     }

@@ -1,48 +1,26 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:apple_addon_6"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:apple_addon_6"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:glass_panes/colorless"
-    },
-    {
-      "item": "industrialforegoingextra:apple_addon_5"
-    },
-    {
-      "item": "industrialforegoingextra:dragon_star"
-    },
-    {
-      "item": "industrialforegoingextra:dragon_star"
-    },
-    {
-      "item": "industrialforegoingextra:apple_core"
-    },
-    {
-      "item": "industrialforegoingextra:apple_core"
-    }
+    "#c:dusts/redstone",
+    "#c:dusts/redstone",
+    "#c:glass_panes/colorless",
+    "industrialforegoingextra:apple_addon_5",
+    "industrialforegoingextra:dragon_star",
+    "industrialforegoingextra:dragon_star",
+    "industrialforegoingextra:apple_core",
+    "industrialforegoingextra:apple_core"
   ],
   "inputFluid": {
     "amount": 1000,
-    "fluid": "industrialforegoingextra:liquid_dragon_breath"
+    "ingredient": "industrialforegoingextra:liquid_dragon_breath"
   },
   "output": {
-    "components": {
-      "titanium:augments": {
-        "Apple": 6.0
-      }
-    },
-    "count": 1,
     "id": "industrialforegoingextra:apple_addon_6"
   },
   "processingTime": 200

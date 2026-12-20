@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:ultimate_machine_frame"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:ultimate_machine_frame"
     }
   ],
   "parent": "minecraft:recipes/root",

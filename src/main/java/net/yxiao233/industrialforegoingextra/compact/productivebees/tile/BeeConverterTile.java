@@ -1,6 +1,7 @@
 package net.yxiao233.industrialforegoingextra.compact.productivebees.tile;
 
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
+import com.buuz135.industrial.utils.ItemStackUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
 import com.hrznstudio.titanium.component.inventory.SidedInventoryComponent;
@@ -12,12 +13,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.yxiao233.industrialforegoingextra.compact.productivebees.ModuleBeeRegistries;
 import net.yxiao233.industrialforegoingextra.compact.productivebees.ProductiveBeesHelper;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.Objects;
 
 public class BeeConverterTile extends IndustrialProcessingTile<BeeConverterTile> {
     @Save
@@ -49,48 +47,47 @@ public class BeeConverterTile extends IndustrialProcessingTile<BeeConverterTile>
         );
     }
 
-    public void checkForRecipe(){
-        if(this.level != null && isServer()){
-            if(recipe != null && ProductiveBeesHelper.matchBeeConversionRecipe(recipe,level,this.input2.getStackInSlot(0),this.input1.getStackInSlot(0))){
-                return;
-            }
+    public void checkForRecipe() {
+        if (level == null || !isServer()) return;
 
-            recipe = RecipeUtil.getRecipes(this.level, ModRecipeTypes.BEE_CONVERSION_TYPE.get()).stream().filter(recipe -> ProductiveBeesHelper.matchBeeConversionRecipe(recipe,level,this.input2.getStackInSlot(0),this.input1.getStackInSlot(0))).findFirst().orElse(null);
+        ItemStack item = input1.getStackInSlot(0);
+        ItemStack bee = input2.getStackInSlot(0);
+        if (item.isEmpty() || bee.isEmpty()) {
+            recipe = null;
+            return;
         }
+        if (recipe != null && ProductiveBeesHelper.matchBeeConversionRecipe(recipe, level, bee, item)) {
+            return;
+        }
+
+        recipe = RecipeUtil.getRecipes(level, ModRecipeTypes.BEE_CONVERSION_TYPE.get()).stream()
+                .filter(candidate -> ProductiveBeesHelper.matchBeeConversionRecipe(candidate, level, bee, item))
+                .filter(candidate -> candidate.result.get() != null)
+                .findFirst().orElse(null);
     }
 
     @Override
     public boolean canIncrease() {
-        if(recipe != null){
-            boolean hasEmptySlot = false;
-            for (int i = 0; i < this.output.getSlots(); i++) {
-                hasEmptySlot = this.output.getStackInSlot(i).isEmpty();
-                if(!hasEmptySlot){
-                    hasEmptySlot = ItemStack.isSameItemSameComponents(this.output.getStackInSlot(i), Objects.requireNonNull(ProductiveBeesHelper.beeEggFromEntity(recipe.result.get())));
-                }
-                if(hasEmptySlot){
-                    break;
-                }
-            }
-            return ProductiveBeesHelper.matchBeeConversionRecipe(recipe,level,this.input2.getStackInSlot(0),this.input1.getStackInSlot(0)) && hasEmptySlot;
+        if (recipe == null || !ProductiveBeesHelper.matchBeeConversionRecipe(recipe, level,
+                input2.getStackInSlot(0), input1.getStackInSlot(0))) {
+            return false;
         }
-        return false;
+        BeeIngredient result = recipe.result.get();
+        if (result == null) return false;
+        ItemStack egg = ProductiveBeesHelper.beeEggFromEntity(result);
+        return egg != null && !egg.isEmpty() && ItemStackUtils.insertForced(output, egg, true).isEmpty();
     }
 
     @Override
     public Runnable onFinish() {
-        return () ->{
-            BeeConversionRecipe beeConversionRecipe = recipe;
-            BeeIngredient beeIngredient = beeConversionRecipe.result.get();
-            if(beeIngredient != null){
-                ItemStack stack = ProductiveBeesHelper.beeEggFromEntity(beeIngredient);
-                if(stack != null){
-                    ItemHandlerHelper.insertItem(this.output,stack,false);
-                    this.input1.getStackInSlot(0).shrink(1);
-                    this.input2.getStackInSlot(0).shrink(1);
-                }
+        return () -> {
+            if (!canIncrease()) return;
+            ItemStack egg = ProductiveBeesHelper.beeEggFromEntity(recipe.result.get());
+            if (egg != null && ItemStackUtils.insertForced(output, egg, false).isEmpty()) {
+                ItemStackUtils.extractForced(input1, 0, 1);
+                ItemStackUtils.extractForced(input2, 0, 1);
             }
-            this.checkForRecipe();
+            checkForRecipe();
         };
     }
 

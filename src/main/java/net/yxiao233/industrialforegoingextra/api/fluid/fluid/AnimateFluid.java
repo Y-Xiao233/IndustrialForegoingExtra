@@ -47,7 +47,7 @@ public abstract class AnimateFluid extends FlowingFluid {
         return false;
     }
 
-    protected boolean canConvertToSource(@NotNull Level level) {
+    protected boolean canConvertToSource(@NotNull net.minecraft.server.level.ServerLevel level) {
         return false;
     }
 

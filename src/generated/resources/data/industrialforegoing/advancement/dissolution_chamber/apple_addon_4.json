@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:apple_addon_4"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:apple_addon_4"
     }
   ],
   "parent": "minecraft:recipes/root",

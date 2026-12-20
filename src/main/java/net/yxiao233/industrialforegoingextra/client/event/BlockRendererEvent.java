@@ -13,7 +13,7 @@ import net.yxiao233.industrialforegoingextra.common.tile.DragonGeneratorTile;
 import net.yxiao233.industrialforegoingextra.common.tile.FluidCraftingTableTile;
 
 @SuppressWarnings({"unchecked","removal"})
-@EventBusSubscriber(modid = IndustrialForegoingExtra.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = IndustrialForegoingExtra.MODID, value = Dist.CLIENT)
 public class BlockRendererEvent {
     @SubscribeEvent
     public static void registerBlockEntityRenderer(EntityRenderersEvent.RegisterRenderers event){

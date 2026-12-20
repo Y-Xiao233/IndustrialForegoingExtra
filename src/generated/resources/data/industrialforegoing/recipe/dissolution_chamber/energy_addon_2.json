@@ -1,48 +1,26 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:energy_addon_2"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:energy_addon_2"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:glass_panes/colorless"
-    },
-    {
-      "item": "industrialforegoingextra:energy_addon_1"
-    },
-    {
-      "tag": "c:gears/diamond"
-    },
-    {
-      "tag": "c:gears/diamond"
-    },
-    {
-      "item": "industrialforegoing:mycelial_magma"
-    },
-    {
-      "item": "industrialforegoing:infinity_charger"
-    }
+    "#c:dusts/redstone",
+    "#c:dusts/redstone",
+    "#c:glass_panes/colorless",
+    "industrialforegoingextra:energy_addon_1",
+    "#c:gears/diamond",
+    "#c:gears/diamond",
+    "industrialforegoing:mycelial_magma",
+    "industrialforegoing:infinity_charger"
   ],
   "inputFluid": {
     "amount": 1000,
-    "fluid": "industrialforegoing:latex"
+    "ingredient": "industrialforegoing:latex"
   },
   "output": {
-    "components": {
-      "titanium:augments": {
-        "Energy": 100.0
-      }
-    },
-    "count": 1,
     "id": "industrialforegoingextra:energy_addon_2"
   },
   "processingTime": 200

@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.yxiao233.industrialforegoingextra.util.MachineTransfer;
 
 import java.lang.reflect.Field;
 
@@ -65,13 +65,12 @@ public abstract class IFEFluidFuelGeneratorTile<T extends IFEFluidFuelGeneratorT
     public int consumeFuel() {
         FluidStack stack = getConsumeFuel();
         if (inputFluid.getFluid().is(stack.getFluid()) && inputFluid.getFluid().getAmount() >= stack.getAmount() && extraStartCondition()) {
-            inputFluid.drainForced(stack, IFluidHandler.FluidAction.EXECUTE);
+            MachineTransfer.drain(inputFluid, stack, false);
             return this.getMaxProgress;
         }else{
             return 0;
         }
     }
-
 
     @Override
     public boolean canStart() {

@@ -4,7 +4,6 @@ import com.buuz135.industrial.module.IModule;
 import com.hrznstudio.titanium.module.DeferredRegistryHelper;
 import net.minecraft.world.item.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
-import net.yxiao233.industrialforegoingextra.IndustrialForegoingExtra;
 import net.yxiao233.industrialforegoingextra.api.addon.AddonMap;
 import net.yxiao233.industrialforegoingextra.api.addon.IFEAddonType;
 import net.yxiao233.industrialforegoingextra.api.data.AdvancedSimulatedCard;
@@ -60,7 +59,7 @@ public class IFEItems implements IModule {
         LASER_LENS_DRAGON = RegistryHelper.simpleItem(helper,"laser_lens_dragon");
         ROUGH_DRAGON_STAR = RegistryHelper.simpleItem(helper,"rough_dragon_star", RarityHelper::epic);
         EMPTY_NETHER_STAR = RegistryHelper.simpleItem(helper,"empty_nether_star");
-        APPLE_CORE = RegistryHelper.simpleItem(helper,"apple_core",properties -> properties.food(IFEFoodProperties.APPLE_CORE));
+        APPLE_CORE = RegistryHelper.simpleItem(helper,"apple_core",properties -> properties.food(IFEFoodProperties.APPLE_CORE, IFEFoodProperties.APPLE_CORE_EFFECTS));
         AIR = RegistryHelper.simpleItem(helper,"air",false);
         SIMULATED_CARD = RegistryHelper.item(helper,"simulated_card", SimulatedCard::new);
         ADVANCED_SIMULATED_CARD = RegistryHelper.item(helper,"advanced_simulated_card", AdvancedSimulatedCard::new);

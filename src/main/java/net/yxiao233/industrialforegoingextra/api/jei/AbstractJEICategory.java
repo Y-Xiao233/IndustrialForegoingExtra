@@ -10,16 +10,16 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotRichTooltipCallback;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -39,14 +39,14 @@ import java.util.List;
 import java.util.Objects;
 
 public abstract class AbstractJEICategory<T> implements IRecipeCategory<T>{
-    public final RecipeType<T> type;
+    public final IRecipeType<T> type;
     public Component title;
     public IDrawable background;
     public final IDrawable icon;
     public final Item iconItem;
 
-    public AbstractJEICategory(IGuiHelper helper, RecipeType<T> type, Component title, Item icon, int width, int height) {
-        ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(IndustrialForegoingExtra.MODID,"textures/gui/empty.png");
+    public AbstractJEICategory(IGuiHelper helper, IRecipeType<T> type, Component title, Item icon, int width, int height) {
+        Identifier TEXTURE = Identifier.fromNamespaceAndPath(IndustrialForegoingExtra.MODID,"textures/gui/empty.png");
         this.type = type;
         this.title = title;
         this.background = helper.createDrawable(TEXTURE,0,0,width,height);
@@ -54,7 +54,7 @@ public abstract class AbstractJEICategory<T> implements IRecipeCategory<T>{
         this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK,new ItemStack(icon));
     }
     @Override
-    public @NotNull RecipeType<T> getRecipeType() {
+    public @NotNull IRecipeType<T> getRecipeType() {
         return type;
     }
     @Override
@@ -69,12 +69,11 @@ public abstract class AbstractJEICategory<T> implements IRecipeCategory<T>{
     public void addRecipes(IRecipeRegistration registration){
 
     }
-    @Nullable
     @Override
-    @SuppressWarnings("removal")
-    public IDrawable getBackground() {
-        return background;
-    }
+    public int getWidth() { return background.getWidth(); }
+
+    @Override
+    public int getHeight() { return background.getHeight(); }
 
     @Override
     public @Nullable IDrawable getIcon() {
@@ -83,10 +82,10 @@ public abstract class AbstractJEICategory<T> implements IRecipeCategory<T>{
     @Override
     public abstract void setRecipe(@NotNull IRecipeLayoutBuilder iRecipeLayoutBuilder, @NotNull T t, @NotNull IFocusGroup iFocusGroup);
     @Override
-    public void draw(@NotNull T recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics guiGraphics, double mouseX, double mouseY){
-
-    };
-    public void addTooltips(GuiGraphics guiGraphics, int width, int height, Component[] components, int x, int y,double mouseX, double mouseY){
+    public void draw(@NotNull T recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY){
+        this.background.draw(guiGraphics, 0, 0);
+    }
+    public void addTooltips(GuiGraphicsExtractor guiGraphics, int width, int height, Component[] components, int x, int y,double mouseX, double mouseY){
         Font font = Minecraft.getInstance().font;
         List<FormattedCharSequence> list = new ArrayList<>();
 
@@ -95,11 +94,11 @@ public abstract class AbstractJEICategory<T> implements IRecipeCategory<T>{
                 list.add(component.getVisualOrderText());
             }
 
-            guiGraphics.renderTooltip(font,list,(int) mouseX, (int) mouseY);
+            guiGraphics.setTooltipForNextFrame(font,list,(int) mouseX, (int) mouseY);
         }
     }
 
-    public void addEnergyBarTooltip(GuiGraphics guiGraphics, Class<?> clazz,int width, int height, int x, int y,double mouseX, double mouseY){
+    public void addEnergyBarTooltip(GuiGraphicsExtractor guiGraphics, Class<?> clazz,int width, int height, int x, int y,double mouseX, double mouseY){
         int powerPerTick = 0, maxProgress = 0;
         try {
             for (int i = 0; i < clazz.getFields().length; i++) {
@@ -133,14 +132,14 @@ public abstract class AbstractJEICategory<T> implements IRecipeCategory<T>{
         }
     }
 
-    public void addTooltipOnTexture(GuiGraphics guiGraphics, int width, int height, Component component, int x, int y,double mouseX, double mouseY){
+    public void addTooltipOnTexture(GuiGraphicsExtractor guiGraphics, int width, int height, Component component, int x, int y,double mouseX, double mouseY){
         Font font = Minecraft.getInstance().font;
 
         if(mouseX >= x && mouseY >= y && mouseX <= width + x && mouseY <= height + y) {
-            guiGraphics.renderTooltip(font, component, (int) mouseX, (int) mouseY);
+            guiGraphics.setTooltipForNextFrame(font, component, (int) mouseX, (int) mouseY);
         }
     }
-    public void drawTextureWithTooltip(GuiGraphics guiGraphics, AllGuiTextures allGuiTextures, Component component, int x, int y, double mouseX, double mouseY){
+    public void drawTextureWithTooltip(GuiGraphicsExtractor guiGraphics, AllGuiTextures allGuiTextures, Component component, int x, int y, double mouseX, double mouseY){
         allGuiTextures.render(guiGraphics,x,y);
         addTooltipOnTexture(guiGraphics,allGuiTextures.width,allGuiTextures.height,component,x,y,mouseX,mouseY);
     }
@@ -166,7 +165,7 @@ public abstract class AbstractJEICategory<T> implements IRecipeCategory<T>{
             }
 
             @Override
-            public void draw(@NotNull GuiGraphics guiGraphics, int i, int i1) {
+            public void draw(@NotNull GuiGraphicsExtractor guiGraphics, int i, int i1) {
                 finalAllJEITextures.render(guiGraphics,i,i1);
             }
         };

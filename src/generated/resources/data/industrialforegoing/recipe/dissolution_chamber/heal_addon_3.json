@@ -1,48 +1,26 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:heal_addon_3"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:heal_addon_3"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:glass_panes/colorless"
-    },
-    {
-      "item": "industrialforegoingextra:heal_addon_2"
-    },
-    {
-      "tag": "c:gears/netherite"
-    },
-    {
-      "tag": "c:gears/netherite"
-    },
-    {
-      "item": "minecraft:golden_apple"
-    },
-    {
-      "item": "minecraft:golden_carrot"
-    }
+    "#c:dusts/redstone",
+    "#c:dusts/redstone",
+    "#c:glass_panes/colorless",
+    "industrialforegoingextra:heal_addon_2",
+    "#c:gears/netherite",
+    "#c:gears/netherite",
+    "minecraft:golden_apple",
+    "minecraft:golden_carrot"
   ],
   "inputFluid": {
     "amount": 1000,
-    "fluid": "industrialforegoing:pink_slime"
+    "ingredient": "industrialforegoing:pink_slime"
   },
   "output": {
-    "components": {
-      "titanium:augments": {
-        "Heal": 9.0
-      }
-    },
-    "count": 1,
     "id": "industrialforegoingextra:heal_addon_3"
   },
   "processingTime": 200

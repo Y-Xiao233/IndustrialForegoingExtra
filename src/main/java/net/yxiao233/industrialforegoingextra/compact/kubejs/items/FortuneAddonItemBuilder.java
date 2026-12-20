@@ -1,14 +1,13 @@
 package net.yxiao233.industrialforegoingextra.compact.kubejs.items;
 
 import dev.latvian.mods.kubejs.item.ItemBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
-import net.yxiao233.industrialforegoingextra.common.item.IFEEnergyAddonItem;
 import net.yxiao233.industrialforegoingextra.common.item.IFEFortuneAddonItem;
 
 public class FortuneAddonItemBuilder extends ItemBuilder {
     private int tier;
-    public FortuneAddonItemBuilder(ResourceLocation i) {
+    public FortuneAddonItemBuilder(Identifier i) {
         super(i);
     }
     public FortuneAddonItemBuilder setTier(int tier){
@@ -18,6 +17,6 @@ public class FortuneAddonItemBuilder extends ItemBuilder {
 
     @Override
     public Item createObject() {
-        return new IFEFortuneAddonItem(tier);
+        return new IFEFortuneAddonItem(tier, createItemProperties());
     }
 }

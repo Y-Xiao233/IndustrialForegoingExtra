@@ -15,12 +15,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.yxiao233.industrialforegoingextra.api.block.ISimulatedMachine;
 import net.yxiao233.industrialforegoingextra.api.data.ISimulatedCard;
-import net.yxiao233.industrialforegoingextra.api.data.SimulatedCard;
 import net.yxiao233.industrialforegoingextra.common.config.machine.SimulatedMobDuplicatorConfig;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEBlocks;
+import net.yxiao233.industrialforegoingextra.util.MachineTransfer;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
@@ -38,7 +38,12 @@ public class SimulatedMobDuplicatorTile extends IndustrialWorkingTile<SimulatedM
     @SuppressWarnings("unchecked")
     public SimulatedMobDuplicatorTile(BlockPos blockPos, BlockState blockState) {
         super(IFEBlocks.SIMULATED_MOB_DUPLICATOR, SimulatedMobDuplicatorConfig.powerPerOperation, blockPos, blockState);
-        this.addTank(this.tank =  (SidedFluidTankComponent<SimulatedMobDuplicatorTile>) (new SidedFluidTankComponent<>("essence", SimulatedMobDuplicatorConfig.tankSize, 43, 20, 0)).setColor(DyeColor.LIME).setTankAction(FluidTankComponent.Action.FILL).setComponentHarness(this).setValidator((fluidStack) -> fluidStack.is(IndustrialTags.Fluids.EXPERIENCE)));
+        this.addTank(this.tank =  (SidedFluidTankComponent<SimulatedMobDuplicatorTile>) (new SidedFluidTankComponent<SimulatedMobDuplicatorTile>("essence", SimulatedMobDuplicatorConfig.tankSize, 43, 20, 0) {
+            @Override
+            public boolean isValid(int index, FluidResource resource) {
+                return resource.isEmpty() || resource.is(IndustrialTags.Fluids.EXPERIENCE);
+            }
+        }).setColor(DyeColor.LIME).setTankAction(FluidTankComponent.Action.FILL).setComponentHarness(this));
         this.addInventory(this.input = (SidedInventoryComponent<SimulatedMobDuplicatorTile>) new SidedInventoryComponent<SimulatedMobDuplicatorTile>("mob_imprisonment_tool",64,22,9,1)
                 .setColor(DyeColor.ORANGE)
                 .setRange(3,3)
@@ -77,22 +82,23 @@ public class SimulatedMobDuplicatorTile extends IndustrialWorkingTile<SimulatedM
                     return ignore;
                 }else{
                     int essenceNeeded = (int)(livingEntity.getHealth() * (float) SimulatedMobDuplicatorConfig.essenceNeeded);
-                    SimulatedCard simulatedCard = (SimulatedCard) card.getItem();
+                    if (this.tank.getFluidAmount() < essenceNeeded) continue;
+                    ISimulatedCard simulatedCard = (ISimulatedCard) card.getItem();
                     if(simulatedCard.isDataEmpty(card)){
                         simulatedCard.createMobData(card,livingEntity);
-                        this.tank.drainForced(essenceNeeded, IFluidHandler.FluidAction.EXECUTE);
-                        worked = true;
                     }else if(simulatedCard.is(card,"mob")){
                         simulatedCard.updateMobData(card,livingEntity,1);
-                        this.tank.drainForced(essenceNeeded, IFluidHandler.FluidAction.EXECUTE);
-                        worked = true;
+                    } else {
+                        continue;
                     }
+                    this.simulated.setStackInSlot(0, card);
+                    MachineTransfer.drain(this.tank, essenceNeeded, false);
+                    worked = true;
                 }
             }
         }
         return worked ? new WorkAction(1.0f,this.powerPerOperation) : ignore;
     }
-
 
     @NotNull
     @Override

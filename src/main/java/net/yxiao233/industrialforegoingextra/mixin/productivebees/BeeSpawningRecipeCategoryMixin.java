@@ -7,7 +7,7 @@ import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.IRecipeCategory;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.yxiao233.industrialforegoingextra.compact.productivebees.ProductiveBeesHelper;
 import net.yxiao233.industrialforegoingextra.util.RecipeUtil;
 import org.jetbrains.annotations.NotNull;
@@ -17,19 +17,20 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.Objects;
+import java.util.Optional;
 
 @Mixin(BeeSpawningRecipeCategory.class)
 public abstract class BeeSpawningRecipeCategoryMixin implements IRecipeCategory<BeeSpawningRecipe> {
     @Inject(method = "setRecipe(Lmezz/jei/api/gui/builder/IRecipeLayoutBuilder;Lcy/jdkdigital/productivebees/common/recipe/BeeSpawningRecipe;Lmezz/jei/api/recipe/IFocusGroup;)V", at = @At("TAIL"))
     private void cdp2$setRecipe(IRecipeLayoutBuilder builder, BeeSpawningRecipe recipe, IFocusGroup focuses, CallbackInfo ci){
         recipe.output.forEach(result ->{
-            builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addItemStack(Objects.requireNonNull(ProductiveBeesHelper.beeEggFromEntity(result.get())));
+            Optional.ofNullable(ProductiveBeesHelper.beeEggFromEntity(result.get()))
+                    .ifPresent(egg -> builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).add(egg));
         });
     }
 
     @Override
-    public @Nullable ResourceLocation getRegistryName(@NotNull BeeSpawningRecipe recipe) {
+    public @Nullable Identifier getIdentifier(@NotNull BeeSpawningRecipe recipe) {
         return RecipeUtil.getRecipeId(ModRecipeTypes.BEE_SPAWNING_TYPE.get(), recipe);
     }
 }

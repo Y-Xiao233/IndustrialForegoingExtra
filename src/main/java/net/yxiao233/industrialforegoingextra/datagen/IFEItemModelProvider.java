@@ -1,50 +1,48 @@
 package net.yxiao233.industrialforegoingextra.datagen;
 
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.ItemModelGenerators;
+import net.minecraft.client.data.models.ModelProvider;
+import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.core.Holder;
 import net.minecraft.data.PackOutput;
-import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 import net.yxiao233.industrialforegoingextra.IndustrialForegoingExtra;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEBlocks;
-import net.yxiao233.industrialforegoingextra.common.registry.IFEFluids;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEItems;
-import org.jetbrains.annotations.NotNull;
+import net.yxiao233.industrialforegoingextra.compact.productivebees.ModuleBeeRegistries;
 
-public class IFEItemModelProvider extends ItemModelProvider {
-    public IFEItemModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
-        super(output, IndustrialForegoingExtra.MODID, existingFileHelper);
+import java.util.stream.Stream;
+
+public class IFEItemModelProvider extends ModelProvider {
+    public IFEItemModelProvider(PackOutput output) {
+        super(output, IndustrialForegoingExtra.MODID);
     }
 
     @Override
-    public @NotNull String getName() {
-        return IndustrialForegoingExtra.MODID + " - ItemModel";
+    protected void registerModels(BlockModelGenerators blocks, ItemModelGenerators items) {
+        IFEBlockStateProvider.generate(blocks);
+        getKnownItems().map(Holder::value)
+                .filter(item -> !(item instanceof BlockItem))
+                .forEach(item -> items.generateFlatItem(item, ModelTemplates.FLAT_ITEM));
     }
 
     @Override
-    protected void registerModels() {
-        basicItem(IFEItems.NETHERITE_GEAR.get());
-        basicItem(IFEItems.SCULK_GEAR.get());
-        basicItem(IFEFluids.LIQUID_SCULK_MATTER.getBucketFluid().get());
-        basicItem(IFEFluids.LIQUID_DRAGON_BREATH.getBucketFluid().get());
-        basicItem(IFEFluids.LIQUID_MALIC_ACID.getBucketFluid());
-        basicItem(IFEFluids.DRAGON_STAR_ESSENCE.getBucketFluid());
-        basicItem(IFEItems.DRAGON_STAR.get());
-        basicItem(IFEItems.LASER_LENS_SCULK.get());
-        basicItem(IFEItems.LASER_LENS_DRAGON.get());
-        basicItem(IFEItems.ROUGH_DRAGON_STAR.get());
-        basicItem(IFEItems.EMPTY_NETHER_STAR.get());
-        basicItem(IFEItems.APPLE_CORE.get());
-        basicItem(IFEItems.SIMULATED_CARD.get());
-        basicItem(IFEItems.ADVANCED_SIMULATED_CARD.get());
-        IFEItems.HEAL_ADDONS.forEach(this::basicItem);
-        IFEItems.SPEED_ADDONS.forEach(this::basicItem);
-        IFEItems.PROCESSING_ADDONS.forEach(this::basicItem);
-        IFEItems.EFFICIENCY_ADDONS.forEach(this::basicItem);
-        IFEItems.APPLE_ADDONS.forEach(this::basicItem);
-        IFEItems.CREATIVE_ADDONS.forEach(this::basicItem);
-        IFEItems.ENERGY_ADDONS.forEach(this::basicItem);
-        IFEItems.HEAL_ADDONS.forEach(this::basicItem);
-        IFEItems.THREAD_ADDONS.forEach(this::basicItem);
-        IFEItems.FORTUNE_ADDONS.forEach(this::basicItem);
-        IFEItems.LOOTING_ADDONS.forEach(this::basicItem);
+    protected Stream<? extends Holder<Item>> getKnownItems() {
+        // The imprisonment tool has a hand-authored, tinted client item definition.
+        return super.getKnownItems().filter(holder -> holder.value() != IFEItems.ADVANCED_MOB_IMPRISONMENT.get()
+                && holder.value() != IFEItems.AIR.get());
+    }
+
+    @Override
+    protected Stream<? extends Holder<Block>> getKnownBlocks() {
+        // The other block states are supplied by the resource pack.
+        return super.getKnownBlocks().filter(holder -> holder.value() == IFEBlocks.BIG_DISSOLUTION_CHAMBER.getBlock()
+                || (ModuleBeeRegistries.BEE_CONVERTER != null && (holder.value() == ModuleBeeRegistries.BEE_CONVERTER.getBlock()
+                || holder.value() == ModuleBeeRegistries.BEE_FISHING_DEVICE.getBlock()
+                || holder.value() == ModuleBeeRegistries.BEE_SPAWNER.getBlock()
+                || holder.value() == ModuleBeeRegistries.BREEDING_CHAMBER.getBlock())));
     }
 }

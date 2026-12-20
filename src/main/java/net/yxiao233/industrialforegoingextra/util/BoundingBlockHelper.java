@@ -3,7 +3,6 @@ package net.yxiao233.industrialforegoingextra.util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.yxiao233.industrialforegoingextra.IndustrialForegoingExtra;
@@ -31,7 +30,7 @@ public final class BoundingBlockHelper {
         if (block instanceof IBoundingBlockProvider provider) {
             for (BlockPos boundingPos : provider.getBoundingPositions(level, mainPos, state)) {
                 if (!provider.canPlaceBounding(level, boundingPos, state)) {
-                    IndustrialForegoingExtra.LOGGER.warn("Unable to place bounding block at {} in {}, position is not replaceable", boundingPos, level.dimension().location());
+                    IndustrialForegoingExtra.LOGGER.warn("Unable to place bounding block at {} in {}, position is not replaceable", boundingPos, level.dimension().identifier());
                     continue;
                 }
                 BlockState boundingState = IFEBlocks.BOUNDING.getBlock().defaultBlockState();
@@ -41,14 +40,14 @@ public final class BoundingBlockHelper {
                         //The block update already syncs this position to the client, no extra sync needed here
                         bounding.setMainLocation(mainPos);
                     } else {
-                        IndustrialForegoingExtra.LOGGER.warn("Unable to find bounding block entity at {} in {}", boundingPos, level.dimension().location());
+                        IndustrialForegoingExtra.LOGGER.warn("Unable to find bounding block entity at {} in {}", boundingPos, level.dimension().identifier());
                     }
                     //Notify capability caches (pipes, hoppers, ...) that a capability may now be available here.
                     //Without this, a cache that queried this position before the bounding block existed would keep
                     // its cached null forever (NeoForge does not invalidate caches on block placement by itself)
                     level.invalidateCapabilities(boundingPos);
                 } else {
-                    IndustrialForegoingExtra.LOGGER.warn("Unable to set bounding block at {} in {}", boundingPos, level.dimension().location());
+                    IndustrialForegoingExtra.LOGGER.warn("Unable to set bounding block at {} in {}", boundingPos, level.dimension().identifier());
                 }
             }
         }
@@ -111,7 +110,7 @@ public final class BoundingBlockHelper {
      * block entity data were sent.
      */
     public static void syncMasterPosition(Level level, BlockPos mainPos, BlockState state) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return;
         }
         Block block = state.getBlock();

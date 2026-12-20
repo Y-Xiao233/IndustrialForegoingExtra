@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "minecraft:dragon_breath"
+      "type": "neoforge:registered",
+      "value": "minecraft:dragon_breath"
     }
   ],
   "parent": "minecraft:recipes/root",

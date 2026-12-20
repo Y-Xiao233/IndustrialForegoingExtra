@@ -2,9 +2,6 @@
   "itemGroup.industrialforegoingextra.main": "Industrial Foregoing Extra",
   "itemGroup.industrialforegoing_main": "Industrial Foregoing Extra",
 
-  "block.industrialforegoingextra.dead_dragon_egg": "Dead Dragon Egg",
-  "block.industrialforegoingextra.ultimate_machine_frame": "Ultimate Machine Frame",
-  "block.industrialforegoingextra.dragon_star_block": "Dragon Star Block",
   "block.industrialforegoingextra.liquid_dragon_breath": "Liquid Dragon Breath",
   "block.industrialforegoingextra.liquid_sculk_matter": "Liquid Sculk Matter",
   "block.industrialforegoingextra.dragon_star_essence": "Dragon Star Essence",
@@ -26,6 +23,9 @@
   "block.industrialforegoingextra.bee_fishing_device": "Industrial Bee Fishing Device",
   "block.industrialforegoingextra.bee_spawner": "Industrial Bee Spawner",
 
+  "item.industrialforegoingextra.dead_dragon_egg": "Dead Dragon Egg",
+  "item.industrialforegoingextra.ultimate_machine_frame": "Ultimate Machine Frame",
+  "item.industrialforegoingextra.dragon_star_block": "Dragon Star Block",
   "item.industrialforegoingextra.speed": "Speed ",
   "item.industrialforegoingextra.processing": "Processing ",
   "item.industrialforegoingextra.efficiency": "Efficiency ",

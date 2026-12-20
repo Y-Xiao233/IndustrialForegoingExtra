@@ -1,48 +1,26 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:thread_addon_4"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:thread_addon_4"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:glass_panes/colorless"
-    },
-    {
-      "item": "industrialforegoingextra:thread_addon_3"
-    },
-    {
-      "tag": "c:gears/sculk"
-    },
-    {
-      "tag": "c:gears/sculk"
-    },
-    {
-      "item": "minecraft:echo_shard"
-    },
-    {
-      "tag": "c:ingots/netherite"
-    }
+    "#c:dusts/redstone",
+    "#c:dusts/redstone",
+    "#c:glass_panes/colorless",
+    "industrialforegoingextra:thread_addon_3",
+    "#c:gears/sculk",
+    "#c:gears/sculk",
+    "minecraft:echo_shard",
+    "#c:ingots/netherite"
   ],
   "inputFluid": {
     "amount": 1000,
-    "fluid": "industrialforegoing:ether_gas"
+    "ingredient": "industrialforegoing:ether_gas"
   },
   "output": {
-    "components": {
-      "titanium:augments": {
-        "Thread": 16.0
-      }
-    },
-    "count": 1,
     "id": "industrialforegoingextra:thread_addon_4"
   },
   "processingTime": 200

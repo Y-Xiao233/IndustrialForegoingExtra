@@ -11,7 +11,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
@@ -64,9 +66,12 @@ public abstract class IFEGeneratorTile<T extends IFEGeneratorTile<T>> extends Po
 
         for (Direction facing : var5) {
             BlockPos checking = this.worldPosition.relative(facing);
-            IEnergyStorage storage = level.getCapability(Capabilities.EnergyStorage.BLOCK, checking, facing.getOpposite());
+            EnergyHandler storage = level.getCapability(Capabilities.Energy.BLOCK, checking, facing.getOpposite());
             if (storage != null) {
-                this.getEnergyStorage().extractEnergy(storage.receiveEnergy(this.getEnergyStorage().extractEnergy(this.getExtractingEnergy(), true), false), false);
+                try (var tx = Transaction.openRoot()) {
+                    EnergyHandlerUtil.move(getEnergyStorage(), storage, getExtractingEnergy(), tx);
+                    tx.commit();
+                }
             }
         }
     }

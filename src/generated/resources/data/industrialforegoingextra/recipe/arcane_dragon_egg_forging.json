@@ -1,22 +1,10 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:arcane_dragon_egg_forging"
-    }
-  ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "tag": "c:chests"
-    },
-    "B": {
-      "item": "minecraft:sculk"
-    },
-    "D": {
-      "tag": "industrialforegoing:machine_frame/supreme"
-    }
+    "A": "#c:chests",
+    "B": "minecraft:sculk",
+    "D": "#industrialforegoing:machine_frame/supreme"
   },
   "pattern": [
     "ABA",
@@ -24,7 +12,6 @@
     "ABA"
   ],
   "result": {
-    "count": 1,
     "id": "industrialforegoingextra:arcane_dragon_egg_forging"
   }
 }

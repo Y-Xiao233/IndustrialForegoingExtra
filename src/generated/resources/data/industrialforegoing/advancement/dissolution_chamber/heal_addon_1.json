@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:heal_addon_1"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:heal_addon_1"
     }
   ],
   "parent": "minecraft:recipes/root",

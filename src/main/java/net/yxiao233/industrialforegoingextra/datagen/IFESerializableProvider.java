@@ -4,9 +4,10 @@ import com.buuz135.industrial.module.*;
 import com.buuz135.industrial.recipe.LaserDrillRarity;
 import com.buuz135.industrial.recipe.data.EntityData;
 import com.buuz135.industrial.utils.IndustrialTags;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -249,7 +250,6 @@ public class IFESerializableProvider{
                 .outputFluid(FluidStack.EMPTY)
                 .save(recipeOutput);
 
-
         //infuser
         IFERecipeBuilders.infuserRecipe(IFEItems.DRAGON_STAR.get().getDefaultInstance())
                 .input(Items.NETHER_STAR.getDefaultInstance())
@@ -268,7 +268,6 @@ public class IFESerializableProvider{
                 .inputFluid(new FluidStack(Fluids.WATER.getSource(),2000))
                 .processingTime(500)
                 .save(recipeOutput);
-
 
         IFERecipeBuilders.infuserRecipe(Items.BLACKSTONE.getDefaultInstance(),"cobblestone_blackstone")
                 .input(Items.COBBLESTONE.getDefaultInstance())
@@ -294,8 +293,6 @@ public class IFESerializableProvider{
                 .processingTime(200)
                 .save(recipeOutput);
 
-
-
         //laser drill fluid
         IFERecipeBuilders.laserDrillFluidRecipe(new SizedFluidIngredient(FluidIngredient.of(IFEFluids.LIQUID_SCULK_MATTER.getSourceFluid().get()),10),"liquid_sculk_matter")
                 .catalyst(Ingredient.of(IFEItems.LASER_LENS_SCULK.get()))
@@ -316,7 +313,6 @@ public class IFESerializableProvider{
                 .breakChance(0.01f)
                 .isDefault(false)
                 .save(recipeOutput);
-
 
         //arcane dragon egg forging
         IFERecipeBuilders.arcaneDragonEggForgingRecipe(IFEBlocks.DEAD_DRAGON_EGG.get().asItem().getDefaultInstance(),"dead_dragon_egg")
@@ -397,7 +393,6 @@ public class IFESerializableProvider{
                 .inputFluid(new FluidStack(IFEFluids.LIQUID_DRAGON_BREATH.getSourceFluid().get(),100))
                 .save(recipeOutput);
 
-
         //addon item
         AddonRecipeGenerateHelper.INSTANCE
                 .defineTierMaterial(1,tagValue(IndustrialTags.Items.GEAR_GOLD),tagValue(IndustrialTags.Items.GEAR_GOLD),new FluidStack(ModuleCore.LATEX.getSourceFluid(),1000))
@@ -419,12 +414,12 @@ public class IFESerializableProvider{
     }
 
     public static Ingredient tagValue(TagKey<Item> tagKey){
-        return Ingredient.of(tagKey);
+        return Ingredient.of(HolderSet.emptyNamed(BuiltInRegistries.ITEM, tagKey));
     }
     public static Ingredient itemValue(ItemStack itemStack){
-        return Ingredient.of(itemStack);
+        return Ingredient.of(itemStack.getItem());
     }
-    public static ResourceLocation MC(String path){
-        return ResourceLocation.fromNamespaceAndPath("minecraft",path);
+    public static Identifier MC(String path){
+        return Identifier.fromNamespaceAndPath("minecraft",path);
     }
 }

@@ -2,10 +2,10 @@
   "required": true,
   "minVersion": "0.8",
   "package": "net.yxiao233.industrialforegoingextra.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "plugin": "net.yxiao233.industrialforegoingextra.mixin.IFEMixinPlugin",
   "mixins": [
-    "industrialforegoing.EnergyStorageAccessor",
+    "industrialforegoing.SimpleEnergyHandlerAccessor",
     "industrialforegoing.MixinAugmentWrapper",
     "industrialforegoing.MixinFluidLaserBaseTile",
     "industrialforegoing.MixinIndustrialMachineTile",
@@ -13,15 +13,14 @@
     "industrialforegoing.MixinIndustrialWorkingTile",
     "industrialforegoing.MixinMachineFrameItem",
     "industrialforegoing.MixinOreLaserBaseTile",
-    "industrialforegoingsouls.MixinSoulLaserBaseBlockEntity",
-    "industrialforegoing.MixinStasisChamberTile",
+    "industrialforegoing.MixinStasisChamberTile"
+  ],
+  "client": [
     "productivebees.BeeBreedingRecipeCategoryMixin",
     "productivebees.BeeConversionRecipeCategoryMixin",
     "productivebees.BeeFishingRecipeCategoryMixin",
     "productivebees.BeeSpawningRecipeCategoryMixin",
     "productivebees.CentrifugeRecipeCategoryMixin"
-  ],
-  "client": [
   ],
   "injectors": {
     "defaultRequire": 1

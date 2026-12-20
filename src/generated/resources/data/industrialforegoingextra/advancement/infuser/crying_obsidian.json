@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "minecraft:crying_obsidian"
+      "type": "neoforge:registered",
+      "value": "minecraft:crying_obsidian"
     }
   ],
   "parent": "minecraft:recipes/root",

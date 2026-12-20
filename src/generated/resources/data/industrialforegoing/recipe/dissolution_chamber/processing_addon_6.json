@@ -1,48 +1,26 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:processing_addon_6"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:processing_addon_6"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:glass_panes/colorless"
-    },
-    {
-      "item": "industrialforegoingextra:processing_addon_5"
-    },
-    {
-      "item": "industrialforegoingextra:dragon_star"
-    },
-    {
-      "item": "industrialforegoingextra:dragon_star"
-    },
-    {
-      "item": "minecraft:furnace"
-    },
-    {
-      "item": "minecraft:crafting_table"
-    }
+    "#c:dusts/redstone",
+    "#c:dusts/redstone",
+    "#c:glass_panes/colorless",
+    "industrialforegoingextra:processing_addon_5",
+    "industrialforegoingextra:dragon_star",
+    "industrialforegoingextra:dragon_star",
+    "minecraft:furnace",
+    "minecraft:crafting_table"
   ],
   "inputFluid": {
     "amount": 1000,
-    "fluid": "industrialforegoingextra:liquid_dragon_breath"
+    "ingredient": "industrialforegoingextra:liquid_dragon_breath"
   },
   "output": {
-    "components": {
-      "titanium:augments": {
-        "Processing": 7.0
-      }
-    },
-    "count": 1,
     "id": "industrialforegoingextra:processing_addon_6"
   },
   "processingTime": 200

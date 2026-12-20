@@ -9,11 +9,9 @@ import com.hrznstudio.titanium.module.BlockWithTile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
@@ -24,7 +22,6 @@ public abstract class IFEIndustrialGeneratorTile<T extends IFEIndustrialGenerato
         super((BasicTileBlock)basicTileBlock.getBlock(), basicTileBlock.type().get(), blockPos, blockState);
     }
 
-    @OnlyIn(Dist.CLIENT)
     public void initClient() {
         super.initClient();
         if (ClientConfig.DONATION_LINK_ENABLED) {
@@ -35,11 +32,11 @@ public abstract class IFEIndustrialGeneratorTile<T extends IFEIndustrialGenerato
 
     }
 
-    public ItemInteractionResult onActivated(@NotNull Player playerIn, @NotNull InteractionHand hand, @NotNull Direction facing, double hitX, double hitY, double hitZ) {
-        if (super.onActivated(playerIn, hand, facing, hitX, hitY, hitZ) != ItemInteractionResult.SUCCESS) {
+    public InteractionResult onActivated(@NotNull Player playerIn, @NotNull InteractionHand hand, @NotNull Direction facing, double hitX, double hitY, double hitZ) {
+        if (super.onActivated(playerIn, hand, facing, hitX, hitY, hitZ) != InteractionResult.SUCCESS) {
             this.openGui(playerIn);
         }
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Nonnull

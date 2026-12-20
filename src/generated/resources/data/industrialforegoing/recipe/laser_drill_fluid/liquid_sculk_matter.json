@@ -6,9 +6,7 @@
     }
   ],
   "type": "industrialforegoing:laser_drill_fluid",
-  "catalyst": {
-    "item": "industrialforegoingextra:laser_lens_sculk"
-  },
+  "catalyst": "industrialforegoingextra:laser_lens_sculk",
   "entity_data": {
     "data": {},
     "display": "",
@@ -18,7 +16,7 @@
   },
   "output": {
     "amount": 10,
-    "fluid": "industrialforegoingextra:liquid_sculk_matter"
+    "ingredient": "industrialforegoingextra:liquid_sculk_matter"
   },
   "rarity": [
     {

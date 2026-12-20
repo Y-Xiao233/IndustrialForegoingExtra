@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:sculk_gear"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:sculk_gear"
     }
   ],
   "parent": "minecraft:recipes/root",

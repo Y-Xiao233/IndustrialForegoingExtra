@@ -12,49 +12,58 @@ import cy.jdkdigital.productivebees.util.BeeHelper;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
 public class ProductiveBeesHelper {
-    public static ItemStack beeEggFromEntity(EntityType<? extends Entity> entityType){
+    private static final Identifier CONFIGURABLE_BEE = Identifier.parse("productivebees:configurable_bee");
+
+    public static @Nullable ItemStack beeEggFromEntity(@Nullable EntityType<?> entityType) {
+        if (entityType == null) return null;
         return beeEggFromKey(BuiltInRegistries.ENTITY_TYPE.getKey(entityType));
     }
 
-    public static ItemStack beeEggFromEntity(BeeIngredient beeIngredient){
+    public static @Nullable ItemStack beeEggFromEntity(@Nullable BeeIngredient beeIngredient) {
+        if (beeIngredient == null) return null;
         if(!beeIngredient.isConfigurable()){
             return beeEggFromEntity(beeIngredient.getBeeEntity());
         }
-        ResourceLocation entityKey = beeIngredient.getBeeType();
-        if(entityKey.equals(BuiltInRegistries.ENTITY_TYPE.getDefaultKey())){
+        Identifier entityKey = beeIngredient.getBeeType();
+        if (entityKey == null || entityKey.equals(BuiltInRegistries.ENTITY_TYPE.getDefaultKey())) {
             return null;
         }
-        ResourceLocation configurableKey = ResourceLocation.parse("productivebees:spawn_egg_configurable_bee");
-        Item configurableItem = BuiltInRegistries.ITEM.get(configurableKey);
-        ItemStack stack = configurableItem.getDefaultInstance().copy();
+        Identifier configurableKey = Identifier.parse("productivebees:spawn_egg_configurable_bee");
+        Item configurableItem = BuiltInRegistries.ITEM.getValue(configurableKey);
+        if (configurableItem == Items.AIR) return null;
+        ItemStack stack = configurableItem.getDefaultInstance();
         CompoundTag entityData = new CompoundTag();
-        entityData.putString("id","productivebees:configurable_bee");
+        var beeType = BuiltInRegistries.ENTITY_TYPE.getValue(CONFIGURABLE_BEE);
         entityData.putString("type",entityKey.toString());
-        stack.set(DataComponents.ENTITY_DATA, CustomData.of(entityData));
-        return stack.copy();
+        stack.set(DataComponents.ENTITY_DATA, TypedEntityData.of(beeType, entityData));
+        return stack;
     }
 
-    public static ItemStack beeEggFromKey(ResourceLocation beeKey){
+    public static @Nullable ItemStack beeEggFromKey(Identifier beeKey){
         if(beeKey.equals(BuiltInRegistries.ENTITY_TYPE.getDefaultKey())){
             return null;
         }
-        ResourceLocation itemKey = ResourceLocation.fromNamespaceAndPath(beeKey.getNamespace(), "spawn_egg_" + beeKey.getPath());
-        Item item = BuiltInRegistries.ITEM.get(itemKey);
+        if (beeKey.equals(BuiltInRegistries.ENTITY_TYPE.getKey(EntityType.BEE))) {
+            return Items.BEE_SPAWN_EGG.getDefaultInstance();
+        }
+        Identifier itemKey = Identifier.fromNamespaceAndPath(beeKey.getNamespace(), "spawn_egg_" + beeKey.getPath());
+        Item item = BuiltInRegistries.ITEM.getValue(itemKey);
         if(item == Items.AIR){
             return null;
         }
@@ -62,27 +71,25 @@ public class ProductiveBeesHelper {
     }
 
     public static boolean isBeeEgg(ItemStack stack){
-        return stack.getItem() instanceof SpawnEgg;
+        return stack.is(Items.BEE_SPAWN_EGG) || stack.getItem() instanceof SpawnEgg;
     }
 
-    public static EntityType<? extends Entity> entityTypeFromBeeEgg(ItemStack stack){
-        if(!(stack.getItem() instanceof SpawnEgg egg)){
-            return null;
-        }
-        return egg.getType(stack);
+    public static @Nullable EntityType<?> entityTypeFromBeeEgg(ItemStack stack) {
+        return isBeeEgg(stack) ? SpawnEggItem.getType(stack) : null;
     }
 
-    @SuppressWarnings("all")
-    public static String getBeeType(ItemStack stack){
-        EntityType<? extends Entity> entityType = entityTypeFromBeeEgg(stack);
-        if(entityType != null){
-            ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(entityType);
-            if(key.equals(ResourceLocation.parse("productivebees:configurable_bee")) && stack.has(DataComponents.ENTITY_DATA)){
-                return stack.get(DataComponents.ENTITY_DATA).copyTag().getString("type");
-            }
-            return key.toString();
-        }
-        return null;
+    public static @Nullable String getBeeType(ItemStack stack) {
+        EntityType<?> entityType = entityTypeFromBeeEgg(stack);
+        if (entityType == null) return null;
+
+        Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(entityType);
+        if (!CONFIGURABLE_BEE.equals(key)) return key.toString();
+
+        var data = stack.get(DataComponents.ENTITY_DATA);
+        if (data == null) return null;
+        String type = data.copyTagWithoutId().getStringOr("type", "");
+        Identifier id = Identifier.tryParse(type);
+        return id == null || id.getPath().isEmpty() ? null : id.toString();
     }
 
     public static String getBeeType(EntityType<? extends Bee> entityType){
@@ -93,7 +100,10 @@ public class ProductiveBeesHelper {
     }
 
     public static boolean matchBreedingRecipe(BeeBreedingRecipe recipe, Level level, ItemStack stack1, ItemStack stack2){
-        return recipe.matches(new BeeHelper.IdentifierInventory(getBeeType(stack1),getBeeType(stack2)),level);
+        String first = getBeeType(stack1);
+        String second = getBeeType(stack2);
+        return first != null && second != null
+                && recipe.matches(new BeeHelper.IdentifierInventory(first, second), level);
     }
 
     public static boolean matchBeeSpawningRecipe(BeeSpawningRecipe recipe, ItemStack nest, ItemStack heldItem){
@@ -105,12 +115,12 @@ public class ProductiveBeesHelper {
     }
 
     public static ItemStack getBeeSpawningRecipeOutput(Level level, BeeSpawningRecipe recipe){
-        List<BeeSpawningRecipe> beeSpawningRecipesMatched = getBeeSpawningRecipesMatched(level, recipe.ingredient.getItems()[0].copy(), recipe.spawnItem.getItems()[0].copy());
+        List<BeeSpawningRecipe> beeSpawningRecipesMatched = getBeeSpawningRecipesMatched(level, recipe.ingredient.items().findFirst().map(bee -> bee.value().getDefaultInstance()).orElse(ItemStack.EMPTY), recipe.spawnItem.items().findFirst().map(bee -> bee.value().getDefaultInstance()).orElse(ItemStack.EMPTY));
         List<BeeIngredient> bees = new ArrayList<>();
         beeSpawningRecipesMatched.forEach(matched -> {
             bees.addAll(matched.output.stream().map(Supplier::get).toList());
         });
-        return beeEggFromEntity(bees.get(level.getRandom().nextInt(bees.size())));
+        return bees.isEmpty() ? null : beeEggFromEntity(bees.get(level.getRandom().nextInt(bees.size())));
     }
 
     public static ItemStack getBeeFishingRecipeOutput(Level level){
@@ -119,10 +129,13 @@ public class ProductiveBeesHelper {
         recipes.forEach(recipe ->{
             bees.add(recipe.output.get());
         });
-        return beeEggFromEntity(bees.get(level.getRandom().nextInt(bees.size())));
+        return bees.isEmpty() ? null : beeEggFromEntity(bees.get(level.getRandom().nextInt(bees.size())));
     }
 
     public static boolean matchBeeConversionRecipe(BeeConversionRecipe recipe, Level level, ItemStack bee, ItemStack item){
-        return recipe.matches(new BeeHelper.IdentifierInventory(getBeeType(bee),BuiltInRegistries.ITEM.getKey(item.getItem()).toString()),level);
+        String type = getBeeType(bee);
+        if (type == null || item.isEmpty()) return false;
+        String itemId = BuiltInRegistries.ITEM.getKey(item.getItem()).toString();
+        return recipe.matches(new BeeHelper.IdentifierInventory(type, itemId), level);
     }
 }

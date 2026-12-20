@@ -1,6 +1,7 @@
 package net.yxiao233.industrialforegoingextra.common.tile;
 
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
+import com.buuz135.industrial.utils.ItemStackUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
 import com.hrznstudio.titanium.component.fluid.FluidTankComponent;
@@ -12,12 +13,11 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.yxiao233.industrialforegoingextra.common.config.machine.InfuserConfig;
 import net.yxiao233.industrialforegoingextra.common.recipes.InfuserRecipe;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEBlocks;
 import net.yxiao233.industrialforegoingextra.common.registry.IFERecipes;
+import net.yxiao233.industrialforegoingextra.util.MachineTransfer;
 import org.jetbrains.annotations.NotNull;
 
 public class InfuserTile extends IndustrialProcessingTile<InfuserTile> {
@@ -67,7 +67,6 @@ public class InfuserTile extends IndustrialProcessingTile<InfuserTile> {
             //Json Recipes
             currentRecipe = RecipeUtil.getRecipes(this.level, IFERecipes.INFUSER.asType()).stream().filter(recipe -> recipe.matches(input,inputFluid)).findFirst().orElse(null);
 
-
             //Compact Recipes
             if(currentRecipe == null && input.getStackInSlot(0).is(Items.BUCKET)){
                 Item item = inputFluid.getFluid().getFluid().getBucket();
@@ -93,8 +92,8 @@ public class InfuserTile extends IndustrialProcessingTile<InfuserTile> {
     @Override
     public boolean canIncrease() {
         if(currentRecipe != null){
-            boolean hasCurrentItem = ItemHandlerHelper.insertItem(output, currentRecipe.output.copy(),true).isEmpty();
-            boolean hasEnoughCount = input.getStackInSlot(0).getCount() >= currentRecipe.input.getCount();
+            boolean hasCurrentItem = ItemStackUtils.insertForced(output, currentRecipe.getOutputStack(),true).isEmpty();
+            boolean hasEnoughCount = input.getStackInSlot(0).getCount() >= currentRecipe.getInputStack().getCount();
 
             return hasCurrentItem && hasEnoughCount;
         }else {
@@ -108,13 +107,12 @@ public class InfuserTile extends IndustrialProcessingTile<InfuserTile> {
             if (currentRecipe != null) {
                 InfuserRecipe infuserRecipe = currentRecipe;
 
-                input.getStackInSlot(0).shrink(infuserRecipe.input.getCount());
+                ItemStackUtils.extractForced(input, 0, infuserRecipe.getInputStack().getCount());
 
-                inputFluid.drainForced(infuserRecipe.inputFluid, IFluidHandler.FluidAction.EXECUTE);
+                MachineTransfer.drain(inputFluid, infuserRecipe.getInputFluidStack(), false);
 
-                ItemStack outputStack = infuserRecipe.output.copy();
-                outputStack.getItem().onCraftedBy(outputStack, this.level, null);
-                ItemHandlerHelper.insertItem(output, outputStack, false);
+                ItemStack outputStack = infuserRecipe.getOutputStack();
+                ItemStackUtils.insertForced(output, outputStack, false);
                 checkForRecipe();
             }
         };

@@ -2,7 +2,7 @@ package net.yxiao233.industrialforegoingextra.util;
 
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -44,7 +44,7 @@ public class JeiHelper {
 
     public static void registerRecipeCatalysts(@NotNull IRecipeCatalystRegistration registration, List<AbstractJEICategory<?>> categories) {
         categories.forEach(category ->{
-            registration.addRecipeCatalyst(category.iconItem,category.type);
+            registration.addCraftingStation(category.type, category.iconItem);
         });
     }
 
@@ -74,7 +74,6 @@ public class JeiHelper {
         hideItems(jeiRuntime,List.of(item.get().getDefaultInstance()));
     }
 
-
     private static void recipesFromAllCategories(IRecipeRegistration registration, List<AbstractJEICategory<?>> categories){
         categories.forEach(category -> {
             category.addRecipes(registration);
@@ -87,18 +86,18 @@ public class JeiHelper {
             if(RecipeHolder.class.isAssignableFrom(category.getRecipeType().getRecipeClass())){
                 net.minecraft.world.item.crafting.RecipeType<T> recipeType = category.getRecipe();
                 if(recipeType != null){
-                    addHolderRecipes(level,registration,recipeType,(RecipeType<RecipeHolder<T>>) category.type);
+                    addHolderRecipes(level,registration,recipeType,(IRecipeType<RecipeHolder<T>>) category.type);
                 }
             }
         });
     }
 
-    public static  <I extends RecipeInput, T extends Recipe<I>> void addHolderRecipes(Level level, IRecipeRegistration registration, DeferredRecipe<T> deferredRecipe, RecipeType<RecipeHolder<T>> type){
+    public static  <I extends RecipeInput, T extends Recipe<I>> void addHolderRecipes(Level level, IRecipeRegistration registration, DeferredRecipe<T> deferredRecipe, IRecipeType<RecipeHolder<T>> type){
         addHolderRecipes(level,registration,deferredRecipe.asType(),type);
     }
 
-    public static  <I extends RecipeInput, T extends Recipe<I>> void addHolderRecipes(Level level, IRecipeRegistration registration, net.minecraft.world.item.crafting.RecipeType<T> recipeType, RecipeType<RecipeHolder<T>> type){
-        List<RecipeHolder<T>> recipes = level.getRecipeManager().getAllRecipesFor(recipeType).stream().toList();
+    public static  <I extends RecipeInput, T extends Recipe<I>> void addHolderRecipes(Level level, IRecipeRegistration registration, net.minecraft.world.item.crafting.RecipeType<T> recipeType, IRecipeType<RecipeHolder<T>> type){
+        List<RecipeHolder<T>> recipes = List.copyOf(RecipeUtil.clientRecipes().byType(recipeType));
         registration.addRecipes(type,recipes);
     }
 }

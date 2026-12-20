@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "minecraft:mud"
+      "type": "neoforge:registered",
+      "value": "minecraft:mud"
     }
   ],
   "type": "industrialforegoingextra:infuser",

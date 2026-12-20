@@ -1,48 +1,26 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:apple_addon_1"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:apple_addon_1"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:glass_panes/colorless"
-    },
-    {
-      "tag": "c:glass_panes/colorless"
-    },
-    {
-      "tag": "c:gears/gold"
-    },
-    {
-      "tag": "c:gears/gold"
-    },
-    {
-      "item": "industrialforegoingextra:apple_core"
-    },
-    {
-      "item": "industrialforegoingextra:apple_core"
-    }
+    "#c:dusts/redstone",
+    "#c:dusts/redstone",
+    "#c:glass_panes/colorless",
+    "#c:glass_panes/colorless",
+    "#c:gears/gold",
+    "#c:gears/gold",
+    "industrialforegoingextra:apple_core",
+    "industrialforegoingextra:apple_core"
   ],
   "inputFluid": {
     "amount": 1000,
-    "fluid": "industrialforegoing:latex"
+    "ingredient": "industrialforegoing:latex"
   },
   "output": {
-    "components": {
-      "titanium:augments": {
-        "Apple": 1.0
-      }
-    },
-    "count": 1,
     "id": "industrialforegoingextra:apple_addon_1"
   },
   "processingTime": 200

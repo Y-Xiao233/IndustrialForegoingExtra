@@ -1,7 +1,6 @@
 package net.yxiao233.industrialforegoingextra.common.tile;
 
 import com.buuz135.industrial.block.tile.IndustrialGeneratorTile;
-import com.buuz135.industrial.item.infinity.InfinityEnergyStorage;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.component.inventory.SidedInventoryComponent;
 import com.hrznstudio.titanium.component.progress.ProgressBarComponent;
@@ -10,7 +9,9 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEBlocks;
 import org.jetbrains.annotations.NotNull;
 
@@ -24,7 +25,7 @@ public class CreativeCapacitorTile extends IndustrialGeneratorTile<CreativeCapac
                 .setColor(DyeColor.BLUE)
                 .setSlotLimit(1)
                 .setInputFilter((stack, integer) -> {
-                    return stack.getCapability(Capabilities.EnergyStorage.ITEM) != null;
+                    return ItemAccess.forStack(stack).getCapability(Capabilities.Energy.ITEM) != null;
                 })
         );
     }
@@ -33,15 +34,12 @@ public class CreativeCapacitorTile extends IndustrialGeneratorTile<CreativeCapac
     public void serverTick(Level level, BlockPos pos, BlockState state, CreativeCapacitorTile blockEntity) {
         super.serverTick(level,pos,state,blockEntity);
         if (!this.chargingSlot.getStackInSlot(0).isEmpty()) {
-            IEnergyStorage energyStorage = this.chargingSlot.getStackInSlot(0).getCapability(Capabilities.EnergyStorage.ITEM);
-            if(energyStorage instanceof InfinityEnergyStorage<?> infinityEnergyStorage){
-                long added = Math.min(this.getEnergyStorage().getEnergyStored(),Long.MAX_VALUE - infinityEnergyStorage.getLongEnergyStored());
-                infinityEnergyStorage.setEnergyStored(infinityEnergyStorage.getLongEnergyStored() + added);
-                this.getEnergyStorage().setEnergyStored((int) (this.getEnergyStorage().getEnergyStored() - added));
-                this.markForUpdate();
-            }else if(energyStorage.canReceive() && energyStorage.getEnergyStored() <= energyStorage.getMaxEnergyStored()){
-                int added = energyStorage.getMaxEnergyStored() - energyStorage.getEnergyStored();
-                energyStorage.receiveEnergy(added,false);
+            var energyStorage = ItemAccess.forHandlerIndex(this.chargingSlot, 0).getCapability(Capabilities.Energy.ITEM);
+            if (energyStorage != null) {
+                try (var tx = Transaction.openRoot()) {
+                    EnergyHandlerUtil.move(getEnergyStorage(), energyStorage, getExtractingEnergy(), tx);
+                    tx.commit();
+                }
             }
         }
     }

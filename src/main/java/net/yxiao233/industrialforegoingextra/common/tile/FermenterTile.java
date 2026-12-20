@@ -1,10 +1,10 @@
 package net.yxiao233.industrialforegoingextra.common.tile;
 
+import com.buuz135.industrial.utils.ItemStackUtils;
 import com.buuz135.industrial.block.tile.IndustrialWorkingTile;
 import com.buuz135.industrial.module.ModuleCore;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.api.IFactory;
-import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.client.screen.addon.ProgressBarScreenAddon;
 import com.hrznstudio.titanium.component.bundle.LockableInventoryBundle;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
@@ -23,19 +23,18 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.yxiao233.industrialforegoingextra.common.config.machine.FermenterConfig;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEBlocks;
 import net.yxiao233.industrialforegoingextra.common.registry.IFETags;
+import net.yxiao233.industrialforegoingextra.util.MachineTransfer;
+import net.yxiao233.industrialforegoingextra.util.StackData;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Iterator;
 import java.util.List;
 
 public class FermenterTile extends IndustrialWorkingTile<FermenterTile> {
@@ -58,12 +57,14 @@ public class FermenterTile extends IndustrialWorkingTile<FermenterTile> {
     public FermenterTile(BlockPos blockPos, BlockState blockState) {
         super(IFEBlocks.FERMENTER, FermenterConfig.powerPerOperation, blockPos, blockState);
 
-        this.addTank(this.water = (SidedFluidTankComponent<FermenterTile>)(new SidedFluidTankComponent<>("water", FermenterConfig.maxWaterTankStorage, 45, 20, 0))
+        this.addTank(this.water = (SidedFluidTankComponent<FermenterTile>)(new SidedFluidTankComponent<FermenterTile>("water", FermenterConfig.maxWaterTankStorage, 45, 20, 0) {
+            @Override
+            public boolean isValid(int index, FluidResource resource) {
+                return resource.isEmpty() || resource.getFluid().equals(Fluids.WATER);
+            }
+        })
                 .setColor(DyeColor.CYAN).setComponentHarness(this)
                 .setTankAction(FluidTankComponent.Action.FILL)
-                .setValidator((fluidStack) -> {
-                    return fluidStack.getFluid().equals(Fluids.WATER);
-                })
         );
 
         this.addInventory(this.catalyst = (SidedInventoryComponent<FermenterTile>) new SidedInventoryComponent<FermenterTile>("catalyst",87,80,1,1).setColor(DyeColor.CYAN).setInputFilter((stack, integer) -> {
@@ -76,12 +77,15 @@ public class FermenterTile extends IndustrialWorkingTile<FermenterTile> {
         }).setOutputFilter((stack, integer) -> {
             return false;
         }).setComponentHarness(this), 136, 84, false));
-        this.addTank(this.sludge = (SidedFluidTankComponent<FermenterTile>)(new SidedFluidTankComponent<>("sludge", FermenterConfig.maxSludgeTankStorage, 128, 20, 3)).setColor(DyeColor.PURPLE).setComponentHarness(this).setTankAction(FluidTankComponent.Action.DRAIN).setValidator((fluidStack) -> {
-            return fluidStack.getFluid().isSame(ModuleCore.SLUDGE.getSourceFluid().get());
-        }));
+        this.addTank(this.sludge = (SidedFluidTankComponent<FermenterTile>)(new SidedFluidTankComponent<FermenterTile>("sludge", FermenterConfig.maxSludgeTankStorage, 128, 20, 3) {
+            @Override
+            public boolean isValid(int index, FluidResource resource) {
+                return resource.isEmpty() || resource.getFluid().isSame(ModuleCore.SLUDGE.getSourceFluid().get());
+            }
+        }).setColor(DyeColor.PURPLE).setComponentHarness(this).setTankAction(FluidTankComponent.Action.DRAIN));
         this.addProgressBar(this.bar = (new ProgressBarComponent<FermenterTile>(150, 20, FermenterConfig.maxProgress) {
-            @OnlyIn(Dist.CLIENT)
-            public @NotNull List<IFactory<? extends IScreenAddon>> getScreenAddons() {
+
+            public @NotNull List<IFactory<?>> getScreenAddons() {
                 return Collections.singletonList(() -> {
                     return new ProgressBarScreenAddon<>(FermenterTile.this.bar.getPosX(), FermenterTile.this.bar.getPosY(), this) {
                         public List<Component> getTooltipLines() {
@@ -118,11 +122,11 @@ public class FermenterTile extends IndustrialWorkingTile<FermenterTile> {
 
             int fluidAmount = ((efficiency - 1) * 40 + 93) * efficiency + 2;
             if (this.water.getFluidAmount() >= fluidAmount && this.sludge.getCapacity() - this.sludge.getFluidAmount() >= fluidAmount) {
-                this.water.drainForced(fluidAmount, IFluidHandler.FluidAction.EXECUTE);
-                this.sludge.fillForced(new FluidStack(ModuleCore.SLUDGE.getSourceFluid().get(), fluidAmount), IFluidHandler.FluidAction.EXECUTE);
+                MachineTransfer.drain(this.water, fluidAmount, false);
+                MachineTransfer.fill(this.sludge, new FluidStack(ModuleCore.SLUDGE.getSourceFluid().get(), fluidAmount), false);
 
                 for(int i = 0; i < this.input.getInventory().getSlots(); ++i) {
-                    this.input.getInventory().getStackInSlot(i).shrink(1);
+                    ItemStackUtils.extractForced(this.input.getInventory(), i, 1);
                 }
 
                 return new IndustrialWorkingTile<FermenterTile>.WorkAction(1.0F, this.getPowerPerOperation);
@@ -183,13 +187,14 @@ public class FermenterTile extends IndustrialWorkingTile<FermenterTile> {
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains("FE_locked")) {
-            this.input.setLocked(tag.getBoolean("FE_locked"));
+            this.input.setLocked(tag.getBooleanOr("FE_locked", false));
         }
 
-        String spFilter;
         if (tag.contains("FE_filter")) {
-            for(Iterator<String> iterator = tag.getCompound("FE_filter").getAllKeys().iterator(); iterator.hasNext(); this.input.getFilter()[Integer.parseInt(spFilter)] = ItemStack.parseOptional(this.level.registryAccess(), tag.getCompound("FE_filter").getCompound(spFilter))) {
-                spFilter = iterator.next();
+            CompoundTag filter = tag.getCompoundOrEmpty("FE_filter");
+            ItemStack[] slots = this.input.getFilter();
+            for (int i = 0; i < slots.length; i++) {
+                slots[i] = StackData.item(this.level.registryAccess(), filter.getCompoundOrEmpty(Integer.toString(i)));
             }
         }
 
@@ -201,7 +206,7 @@ public class FermenterTile extends IndustrialWorkingTile<FermenterTile> {
         CompoundTag filterTag = new CompoundTag();
 
         for(int i = 0; i < this.input.getFilter().length; ++i) {
-            filterTag.put("" + i, this.input.getFilter()[i].saveOptional(this.level.registryAccess()));
+            filterTag.put("" + i, StackData.save(this.input.getFilter()[i], this.level.registryAccess()));
         }
 
         tag.put("FE_filter", filterTag);

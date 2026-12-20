@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "minecraft:clay"
+      "type": "neoforge:registered",
+      "value": "minecraft:clay"
     }
   ],
   "type": "industrialforegoingextra:infuser",

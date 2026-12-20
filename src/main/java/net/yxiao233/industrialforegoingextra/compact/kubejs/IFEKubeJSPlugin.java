@@ -6,7 +6,7 @@ import dev.latvian.mods.kubejs.recipe.schema.RecipeSchemaRegistry;
 import dev.latvian.mods.kubejs.registry.BuilderTypeRegistry;
 import dev.latvian.mods.kubejs.script.BindingRegistry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.yxiao233.industrialforegoingextra.compact.kubejs.items.*;
 import net.yxiao233.industrialforegoingextra.compact.kubejs.schemas.*;
 import net.yxiao233.industrialforegoingextra.util.TooltipHelper;
@@ -50,10 +50,9 @@ public class IFEKubeJSPlugin implements KubeJSPlugin {
                 .register("stonework_generate", StoneWorkGenerateSchema.SCHEMA);
     }
 
-
-    private ResourceLocation getFromString(String rl){
+    private Identifier getFromString(String rl){
         String nameSpace = rl.substring(0,rl.indexOf(":"));
         String location = rl.substring(rl.indexOf(":") + 1);
-        return ResourceLocation.fromNamespaceAndPath(nameSpace,location);
+        return Identifier.fromNamespaceAndPath(nameSpace,location);
     }
 }

@@ -3,6 +3,7 @@ package net.yxiao233.industrialforegoingextra.common.fluid;
 import com.hrznstudio.titanium.module.DeferredRegistryHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.PowerParticleOption;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -38,12 +39,12 @@ public class LiquidDragonBreathInstance extends AnimateFluidInstance {
 
         public static void tick(Level level, BlockPos blockPos, FluidState fluidState, RandomSource randomSource){
             BlockPos blockpos = blockPos.above();
-            if (level.getBlockState(blockpos).isAir() && !level.getBlockState(blockpos).isSolidRender(level, blockpos)) {
+            if (level.getBlockState(blockpos).isAir() && !level.getBlockState(blockpos).isSolidRender()) {
                 if (LiquidDragonBreathConfig.isFluidGenerateParticles && randomSource.nextInt((int)(1 / LiquidDragonBreathConfig.ProbabilityOfParticleGeneration)) == 0) {
                     double d0 = (double)blockPos.getX() + randomSource.nextDouble();
                     double d1 = (double)blockPos.getY() + 1.0;
                     double d2 = (double)blockPos.getZ() + randomSource.nextDouble();
-                    level.addParticle(ParticleTypes.DRAGON_BREATH, d0, d1, d2, 0.0, 0.0, 0.0);
+                    level.addParticle(PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F), d0, d1, d2, 0.0, 0.0, 0.0);
                     level.playLocalSound(d0, d1, d2, SoundEvents.WATER_AMBIENT, SoundSource.BLOCKS, 0.2F + randomSource.nextFloat() * 0.2F, 0.9F + randomSource.nextFloat() * 0.15F, false);
                 }
 
@@ -69,7 +70,6 @@ public class LiquidDragonBreathInstance extends AnimateFluidInstance {
                 LiquidDragonBreathFluid.tick(level,blockPos,fluidState,randomSource);
             }
         }
-
 
         public static class Flowing extends AnimateFluid.Flowing<LiquidDragonBreathInstance>{
 

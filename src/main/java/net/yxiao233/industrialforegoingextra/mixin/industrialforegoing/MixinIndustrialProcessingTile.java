@@ -2,8 +2,10 @@ package net.yxiao233.industrialforegoingextra.mixin.industrialforegoing;
 
 import com.buuz135.industrial.block.tile.IndustrialMachineTile;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
+import com.hrznstudio.titanium.api.augment.AugmentTypes;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
 import com.hrznstudio.titanium.component.progress.ProgressBarComponent;
+import com.hrznstudio.titanium.item.AugmentWrapper;
 import com.hrznstudio.titanium.module.BlockWithTile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
@@ -44,7 +46,12 @@ public abstract class MixinIndustrialProcessingTile<T extends IndustrialProcessi
             energyStorage.setEnergyStored(Integer.MAX_VALUE);
             this.getProgressBar().setMaxProgress(0);
         }else{
-            this.getProgressBar().setMaxProgress(this.getMaxProgress());
+            int maxProgress = this.getMaxProgress();
+            if (this.hasAugmentInstalled(AugmentTypes.EFFICIENCY)) {
+                float efficiency = AugmentWrapper.getType(this.getInstalledAugments(AugmentTypes.EFFICIENCY).getFirst(), AugmentTypes.EFFICIENCY);
+                maxProgress = (int) Math.floor(maxProgress * efficiency);
+            }
+            this.getProgressBar().setMaxProgress(maxProgress);
         }
     }
 }

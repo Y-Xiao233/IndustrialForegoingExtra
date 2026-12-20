@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "minecraft:nether_star"
+      "type": "neoforge:registered",
+      "value": "minecraft:nether_star"
     }
   ],
   "parent": "minecraft:recipes/root",

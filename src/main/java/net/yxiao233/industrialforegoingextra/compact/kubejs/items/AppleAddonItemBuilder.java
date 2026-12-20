@@ -1,13 +1,13 @@
 package net.yxiao233.industrialforegoingextra.compact.kubejs.items;
 
 import dev.latvian.mods.kubejs.item.ItemBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.yxiao233.industrialforegoingextra.common.item.IFEAppleAddonItem;
 
 public class AppleAddonItemBuilder extends ItemBuilder {
     private int tier;
-    public AppleAddonItemBuilder(ResourceLocation i) {
+    public AppleAddonItemBuilder(Identifier i) {
         super(i);
     }
     public AppleAddonItemBuilder setTier(int tier){
@@ -16,6 +16,6 @@ public class AppleAddonItemBuilder extends ItemBuilder {
     }
     @Override
     public Item createObject() {
-        return new IFEAppleAddonItem(this.tier);
+        return new IFEAppleAddonItem(this.tier, createItemProperties());
     }
 }

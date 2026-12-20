@@ -1,48 +1,26 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:heal_addon_5"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:heal_addon_5"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:glass_panes/colorless"
-    },
-    {
-      "item": "industrialforegoingextra:heal_addon_4"
-    },
-    {
-      "item": "minecraft:nether_star"
-    },
-    {
-      "item": "minecraft:nether_star"
-    },
-    {
-      "item": "minecraft:golden_apple"
-    },
-    {
-      "item": "minecraft:golden_carrot"
-    }
+    "#c:dusts/redstone",
+    "#c:dusts/redstone",
+    "#c:glass_panes/colorless",
+    "industrialforegoingextra:heal_addon_4",
+    "minecraft:nether_star",
+    "minecraft:nether_star",
+    "minecraft:golden_apple",
+    "minecraft:golden_carrot"
   ],
   "inputFluid": {
     "amount": 1000,
-    "fluid": "industrialforegoingextra:liquid_sculk_matter"
+    "ingredient": "industrialforegoingextra:liquid_sculk_matter"
   },
   "output": {
-    "components": {
-      "titanium:augments": {
-        "Heal": 15.0
-      }
-    },
-    "count": 1,
     "id": "industrialforegoingextra:heal_addon_5"
   },
   "processingTime": 200

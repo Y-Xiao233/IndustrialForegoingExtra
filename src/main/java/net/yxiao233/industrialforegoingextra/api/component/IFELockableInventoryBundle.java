@@ -3,7 +3,6 @@ package net.yxiao233.industrialforegoingextra.api.component;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.client.AssetTypes;
 import com.hrznstudio.titanium.api.client.IAssetType;
-import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.block.tile.BasicTile;
 import com.hrznstudio.titanium.client.screen.addon.LockableOverlayAddon;
 import com.hrznstudio.titanium.client.screen.addon.StateButtonAddon;
@@ -15,25 +14,24 @@ import com.hrznstudio.titanium.component.button.ButtonComponent;
 import com.hrznstudio.titanium.component.inventory.InventoryComponent;
 import com.hrznstudio.titanium.component.inventory.SidedInventoryComponent;
 import com.hrznstudio.titanium.container.addon.IContainerAddon;
+import com.hrznstudio.titanium.nbthandler.INBTSerializable;
 import com.hrznstudio.titanium.util.LangUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.yxiao233.industrialforegoingextra.api.addon.IFEAddonType;
 import net.yxiao233.industrialforegoingextra.common.config.machine.BigDissolutionChamberConfig;
 import net.yxiao233.industrialforegoingextra.util.AugmentInventoryHelper;
+import net.yxiao233.industrialforegoingextra.util.StackData;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.BiPredicate;
+import javax.annotation.Nonnull;
 
 public class IFELockableInventoryBundle<T extends BasicTile<?> & IComponentHarness> implements IComponentBundle, INBTSerializable<CompoundTag> {
     private final InventoryComponent<T> inventory;
@@ -57,8 +55,8 @@ public class IFELockableInventoryBundle<T extends BasicTile<?> & IComponentHarne
         this.isLocked = isLocked;
         this.augmentInventory = augmentInventory;
         this.buttonAddon = (new ButtonComponent(lockPosX, lockPosY, 14, 14) {
-            @OnlyIn(Dist.CLIENT)
-            public @NotNull List<IFactory<? extends IScreenAddon>> getScreenAddons() {
+
+            public @NotNull List<IFactory<?>> getScreenAddons() {
                 return Collections.singletonList(() -> {
                     StateButtonInfo[] var10004 = new StateButtonInfo[2];
                     IAssetType<?> var10010 = AssetTypes.BUTTON_UNLOCKED;
@@ -91,8 +89,8 @@ public class IFELockableInventoryBundle<T extends BasicTile<?> & IComponentHarne
     }
 
     @Nonnull
-    @OnlyIn(Dist.CLIENT)
-    public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
+
+    public List<IFactory<?>> getScreenAddons() {
         return this.inventory instanceof SidedInventoryComponent ? Collections.singletonList(() -> {
             return new LockableOverlayAddon((SidedInventoryComponent<?>)this.inventory, this.lockPosX, this.lockPosY);
         }) : Collections.emptyList();
@@ -118,7 +116,7 @@ public class IFELockableInventoryBundle<T extends BasicTile<?> & IComponentHarne
         ItemStack[] var4 = this.filter;
 
         for (ItemStack stack : var4) {
-            nbt.add(stack.saveOptional(provider));
+            nbt.add(StackData.save(stack, provider));
         }
 
         compoundNBT.put("Filter", nbt);
@@ -126,14 +124,14 @@ public class IFELockableInventoryBundle<T extends BasicTile<?> & IComponentHarne
     }
 
     public void deserializeNBT(HolderLookup.@NotNull Provider provider, CompoundTag nbt) {
-        this.inventory.deserializeNBT(provider, nbt.getCompound("Inventory"));
-        this.isLocked = nbt.getBoolean("Locked");
-        ListTag list = (ListTag)nbt.get("Filter");
-        this.filter = new ItemStack[list.size()];
+        this.inventory.deserializeNBT(provider, nbt.getCompoundOrEmpty("Inventory"));
+        this.isLocked = nbt.getBooleanOr("Locked", false);
+        ListTag list = nbt.getListOrEmpty("Filter");
+        this.filter = new ItemStack[inventory.getSlots()];
         Arrays.fill(this.filter, ItemStack.EMPTY);
 
-        for(int i = 0; i < list.size(); ++i) {
-            this.filter[i] = ItemStack.parseOptional(provider, list.getCompound(i));
+        for(int i = 0; i < Math.min(list.size(), filter.length); ++i) {
+            this.filter[i] = StackData.item(provider, list.getCompoundOrEmpty(i));
         }
 
         this.updateFilter();

@@ -9,7 +9,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 public interface FluidExtractorSchema {
     RecipeKey<Ingredient> INPUT = IngredientComponent.INGREDIENT.inputKey("input");
-    RecipeKey<BlockState> RESULT = BlockStateComponent.OPTIONAL_BLOCK_STRING.inputKey("result");
+    RecipeKey<BlockState> RESULT = BlockStateComponent.OPTIONAL_BLOCK_STATE_STRING.inputKey("result");
     RecipeKey<Float> BREAK_CHANCE = NumberComponent.FLOAT.otherKey("breakChance");
     RecipeKey<FluidStack> OUTPUT = FluidStackComponent.FLUID_STACK.outputKey("output");
     RecipeKey<Boolean> DEFAULT_RECIPE = BooleanComponent.BOOLEAN.otherKey("defaultRecipe").optional(false);

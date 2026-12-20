@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:speed_addon_3"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:speed_addon_3"
     }
   ],
   "parent": "minecraft:recipes/root",

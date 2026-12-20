@@ -6,6 +6,6 @@
     "west": "industrialforegoingextra:block/dragon_generator_side",
     "east": "industrialforegoingextra:block/dragon_generator_side",
     "up": "industrialforegoing:block/base/top",
-    "down": "industrialforegoing:block/base/buttom"
+    "down": "industrialforegoing:block/base/bottom"
   }
 }

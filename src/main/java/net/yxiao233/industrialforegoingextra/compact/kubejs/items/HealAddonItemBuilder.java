@@ -1,13 +1,13 @@
 package net.yxiao233.industrialforegoingextra.compact.kubejs.items;
 
 import dev.latvian.mods.kubejs.item.ItemBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.yxiao233.industrialforegoingextra.common.item.IFEHealAddonItem;
 
 public class HealAddonItemBuilder extends ItemBuilder {
     private int tier;
-    public HealAddonItemBuilder(ResourceLocation i) {
+    public HealAddonItemBuilder(Identifier i) {
         super(i);
     }
     public HealAddonItemBuilder setTier(int tier){
@@ -17,6 +17,6 @@ public class HealAddonItemBuilder extends ItemBuilder {
 
     @Override
     public Item createObject() {
-        return new IFEHealAddonItem(tier);
+        return new IFEHealAddonItem(tier, createItemProperties());
     }
 }

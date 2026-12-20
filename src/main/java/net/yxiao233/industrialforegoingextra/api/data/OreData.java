@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEDataComponents;
 import net.yxiao233.industrialforegoingextra.util.CodecHelper;
+import net.yxiao233.industrialforegoingextra.util.StackData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +28,7 @@ public class OreData {
     public OreData(Level level, ItemStack ore, double efficiency){
         CompoundTag tag = new CompoundTag();
         tag.putString("id",toString(ore));
-        tag.put("item",ore.saveOptional(level.registryAccess()));
+        tag.put("item",StackData.save(ore, level.registryAccess()));
         tag.putDouble("efficiency",efficiency);
         tags.add(tag);
     }
@@ -49,16 +50,17 @@ public class OreData {
     }
 
     public void update(ItemStack card, ItemStack ore, double delta){
-        tags.forEach(tag ->{
+        List<CompoundTag> updated = tags.stream().map(CompoundTag::copy).toList();
+        updated.forEach(tag ->{
             if(tag.contains("id")){
-                String id = tag.getString("id");
+                String id = tag.getStringOr("id", "");
                 if(id.equals(toString(ore))){
-                    double efficiency = tag.getDouble("efficiency");
+                    double efficiency = tag.getDoubleOr("efficiency", 0);
                     tag.putDouble("efficiency",efficiency + delta);
                 }
             }
         });
-        card.set(IFEDataComponents.ORE_DATA,of(tags));
+        card.set(IFEDataComponents.ORE_DATA, of(updated));
     }
 
     public void put(Level level, ItemStack card, ItemStack ore, double efficiency){
@@ -69,7 +71,7 @@ public class OreData {
         }
         CompoundTag tag = new CompoundTag();
         tag.putString("id",toString(ore));
-        tag.put("item",ore.saveOptional(level.registryAccess()));
+        tag.put("item",StackData.save(ore, level.registryAccess()));
         tag.putDouble("efficiency",efficiency);
         newList.add(tag);
         card.set(IFEDataComponents.ORE_DATA,of(newList));
@@ -78,7 +80,7 @@ public class OreData {
         boolean contains = false;
         for (CompoundTag tag : tags) {
             if (tag.contains("id")) {
-                contains = tag.getString("id").equals(toString(ore));
+                contains = tag.getStringOr("id", "").equals(toString(ore));
                 if (contains) {
                     break;
                 }
@@ -94,12 +96,12 @@ public class OreData {
     public void appendHoverTip(HolderLookup.Provider provider, List<Component> tooltips){
         tooltips.add(Component.translatable("data_type.industrialforegoingextra.ore").withStyle(ChatFormatting.GOLD));
         this.tags.forEach(tag -> {
-            ItemStack stack = ItemStack.parseOptional(provider,tag.getCompound("item"));
-            double efficiency = tag.getDouble("efficiency");
+            ItemStack stack = StackData.item(provider,tag.getCompoundOrEmpty("item"));
+            double efficiency = tag.getDoubleOr("efficiency", 0);
             if(stack.getItem() instanceof BlockItem blockItem){
                 tooltips.add(Component.translatable(blockItem.getDescriptionId()).append(Component.literal(": " + (int) efficiency)));
             }else{
-                tooltips.add(Component.translatable(stack.getDescriptionId()).append(Component.literal(": " + (int) efficiency)));
+                tooltips.add(Component.translatable(stack.getItem().getDescriptionId()).append(Component.literal(": " + (int) efficiency)));
             }
         });
     }

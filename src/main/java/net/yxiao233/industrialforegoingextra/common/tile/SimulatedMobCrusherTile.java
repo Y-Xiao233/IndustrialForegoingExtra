@@ -4,10 +4,10 @@ import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.block.tile.IndustrialWorkingTile;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.utils.IndustrialTags;
+import com.buuz135.industrial.utils.ItemStackUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.client.AssetTypes;
-import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.client.screen.addon.StateButtonAddon;
 import com.hrznstudio.titanium.client.screen.addon.StateButtonInfo;
 import com.hrznstudio.titanium.component.button.ButtonComponent;
@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -40,15 +41,12 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.yxiao233.industrialforegoingextra.api.addon.IFEAddonType;
 import net.yxiao233.industrialforegoingextra.api.block.ISimulatedMachine;
 import net.yxiao233.industrialforegoingextra.api.component.BigSidedInventoryComponent;
@@ -59,6 +57,7 @@ import net.yxiao233.industrialforegoingextra.common.item.IFELootingAddonItem;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEBlocks;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEDataComponents;
 import net.yxiao233.industrialforegoingextra.util.AugmentInventoryHelper;
+import net.yxiao233.industrialforegoingextra.util.MachineTransfer;
 import net.yxiao233.industrialforegoingextra.util.SimulatedMachineEfficiencyHelper;
 import org.jetbrains.annotations.NotNull;
 
@@ -91,10 +90,14 @@ public class SimulatedMobCrusherTile extends IndustrialWorkingTile<SimulatedMobC
         }
 
         this.dropXP = true;
-        this.addTank(this.tank = (SidedFluidTankComponent<SimulatedMobCrusherTile>)(new SidedFluidTankComponent<SimulatedMobCrusherTile>("essence", SimulatedMobCrusherConfig.tankSize, 43, 20, 0)).setColor(DyeColor.LIME)
+        this.addTank(this.tank = (SidedFluidTankComponent<SimulatedMobCrusherTile>)(new SidedFluidTankComponent<SimulatedMobCrusherTile>("essence", SimulatedMobCrusherConfig.tankSize, 43, 20, 0) {
+            @Override
+            public boolean isValid(int index, FluidResource resource) {
+                return resource.isEmpty() || resource.is(IndustrialTags.Fluids.EXPERIENCE);
+            }
+        }).setColor(DyeColor.LIME)
                 .setTankAction(FluidTankComponent.Action.DRAIN)
                 .setComponentHarness(this)
-                .setValidator((fluidStack) -> fluidStack.getFluid().is(IndustrialTags.Fluids.EXPERIENCE))
         );
         this.addInventory(this.output = (BigSidedInventoryComponent<SimulatedMobCrusherTile>)(new BigSidedInventoryComponent<SimulatedMobCrusherTile>("output", 64, 22, 18, 1)).setColor(DyeColor.ORANGE).setRange(6, 3)
                 .setInputFilter((stack, integer) -> false)
@@ -103,8 +106,8 @@ public class SimulatedMobCrusherTile extends IndustrialWorkingTile<SimulatedMobC
         );
         this.addButton(new ButtonComponent(154 - 18, 84, 14, 14) {
             @Override
-            @OnlyIn(Dist.CLIENT)
-            public @NotNull List<IFactory<? extends IScreenAddon>> getScreenAddons() {
+
+            public @NotNull List<IFactory<?>> getScreenAddons() {
                 return Collections.singletonList(() -> new StateButtonAddon(this,
                         new StateButtonInfo(0, AssetTypes.BUTTON_SIDENESS_ENABLED, ChatFormatting.GOLD + LangUtil.getString("tooltip.industrialforegoing.mob_crusher.produce"), "tooltip.industrialforegoing.mob_crusher.produce_extra"),
                         new StateButtonInfo(1, AssetTypes.BUTTON_SIDENESS_DISABLED, ChatFormatting.GOLD + LangUtil.getString("tooltip.industrialforegoing.mob_crusher.consume"), "tooltip.industrialforegoing.mob_crusher.consume_extra_1", "tooltip.industrialforegoing.mob_crusher.consume_extra_2")) {
@@ -152,7 +155,7 @@ public class SimulatedMobCrusherTile extends IndustrialWorkingTile<SimulatedMobC
             if(!entityType.isEmpty()){
                 Optional<EntityType<?>> optional = EntityType.byString(entityType);
                 optional.ifPresent(type -> {
-                    Entity entity = type.create(this.level);
+                    Entity entity = type.create(this.level, EntitySpawnReason.TRIGGERED);
                     if(entity instanceof LivingEntity livingEntity){
                         applyOutput(livingEntity,player,efficiency.get());
                         ((SimulatedCard) card.getItem()).updateMobData(card,livingEntity,1);
@@ -162,6 +165,7 @@ public class SimulatedMobCrusherTile extends IndustrialWorkingTile<SimulatedMobC
             }
         });
 
+        if (worked.get()) this.simulated.setStackInSlot(0, card);
         return worked.get() ? new WorkAction(1.0f,this.powerPerOperation) : ignore;
     }
 
@@ -171,13 +175,13 @@ public class SimulatedMobCrusherTile extends IndustrialWorkingTile<SimulatedMobC
         int tier = AugmentInventoryHelper.getAugmentTier(this, IFEAddonType.LOOTING) + 1;
         int multiple = SimulatedMachineEfficiencyHelper.getMultiple(efficiency,tier);
 
-        if(entity.getType().is(Tags.EntityTypes.BOSSES)){
-            int chance = level.random.nextInt(10);
+        if(entity.getType().builtInRegistryHolder().is(Tags.EntityTypes.BOSSES)){
+            int chance = level.getRandom().nextInt(10);
             multiple = chance <= 1 ? multiple / 2 : 0;
         }
 
         if (!this.dropXP) {
-            int looting = this.level.random.nextInt(4);
+            int looting = this.level.getRandom().nextInt(4);
             ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
             ItemEnchantments.Mutable enchants = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
             EnchantmentHelper.setEnchantments(sword, enchants.toImmutable());
@@ -186,12 +190,12 @@ public class SimulatedMobCrusherTile extends IndustrialWorkingTile<SimulatedMobC
         }
 
         DamageSource source = player.damageSources().playerAttack(player);
-        LootTable table = this.level.getServer().reloadableRegistries().getLootTable(entity.getLootTable());
+        LootTable table = entity.getLootTable().map(this.level.getServer().reloadableRegistries()::getLootTable).orElse(LootTable.EMPTY);
         LootParams.Builder context = (new LootParams.Builder((ServerLevel)this.level)).withParameter(LootContextParams.THIS_ENTITY, entity).withParameter(LootContextParams.DAMAGE_SOURCE, source).withParameter(LootContextParams.ORIGIN, new Vec3((double)this.worldPosition.getX(), (double)this.worldPosition.getY(), (double)this.worldPosition.getZ())).withParameter(LootContextParams.ATTACKING_ENTITY, player).withParameter(LootContextParams.LAST_DAMAGE_PLAYER, player).withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, player);
         int finalMultiple = multiple;
         table.getRandomItems(context.create(LootContextParamSets.ENTITY)).forEach((stack) -> {
             int count = stack.copy().getCount();
-            ItemHandlerHelper.insertItem(this.output, stack.copyWithCount(finalMultiple * count), false);
+            ItemStackUtils.insertForced(this.output, stack.copyWithCount(finalMultiple * count), false);
         });
 
         List<ItemEntity> extra = new ArrayList<>();
@@ -205,16 +209,15 @@ public class SimulatedMobCrusherTile extends IndustrialWorkingTile<SimulatedMobC
         CommonHooks.onLivingDrops(entity, source, extra, true);
         extra.forEach(itemEntity -> {
             int count = itemEntity.getItem().copy().getCount();
-            ItemHandlerHelper.insertItem(this.output, itemEntity.getItem().copyWithCount(finalMultiple * count), false);
+            ItemStackUtils.insertForced(this.output, itemEntity.getItem().copyWithCount(finalMultiple * count), false);
             itemEntity.remove(Entity.RemovalReason.KILLED);
         });
         if (dropXP)
-            this.tank.fillForced(new FluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), experience * 20), IFluidHandler.FluidAction.EXECUTE);
+            MachineTransfer.fill(this.tank, new FluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), experience * 20), false);
         entity.setHealth(0);
         entity.remove(Entity.RemovalReason.KILLED);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
     }
-
 
     @Override
     public boolean canAcceptAugment(ItemStack augment) {
@@ -254,7 +257,7 @@ public class SimulatedMobCrusherTile extends IndustrialWorkingTile<SimulatedMobC
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains("SMC_drops")) {
-            this.dropXP = tag.getBoolean("SMC_drops");
+            this.dropXP = tag.getBooleanOr("SMC_drops", false);
         }
         super.loadSettings(player, tag);
     }

@@ -1,10 +1,6 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:breeding_chamber"
-    },
-    {
       "type": "neoforge:mod_loaded",
       "modid": "productivebees"
     }
@@ -12,15 +8,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "tag": "industrialforegoing:machine_frame/advanced"
-    },
-    "B": {
-      "item": "productivebees:sturdy_bee_cage"
-    },
-    "C": {
-      "item": "productivebees:breeding_chamber"
-    }
+    "A": "#industrialforegoing:machine_frame/advanced",
+    "B": "productivebees:sturdy_bee_cage",
+    "C": "productivebees:breeding_chamber"
   },
   "pattern": [
     "ABA",
@@ -28,7 +18,6 @@
     "ABA"
   ],
   "result": {
-    "count": 1,
     "id": "industrialforegoingextra:breeding_chamber"
   }
 }

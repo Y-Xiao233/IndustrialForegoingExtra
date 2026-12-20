@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:advanced_simulated_card"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:advanced_simulated_card"
     }
   ],
   "parent": "minecraft:recipes/root",

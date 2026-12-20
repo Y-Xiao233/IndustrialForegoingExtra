@@ -5,11 +5,10 @@ import com.buuz135.industrial.utils.IndustrialTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.ItemTagsProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.common.data.ItemTagsProvider;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEBlocks;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEItems;
 import net.yxiao233.industrialforegoingextra.common.registry.IFETags;
@@ -20,9 +19,9 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class IFEItemTagProvider extends ItemTagsProvider {
-    private final List<ResourceLocation> generated = new ArrayList<>();
-    public IFEItemTagProvider(PackOutput pOutput, CompletableFuture<HolderLookup.Provider> pLookupProvider, CompletableFuture<TagLookup<Block>> pBlockTags) {
-        super(pOutput, pLookupProvider, pBlockTags);
+    private final List<Identifier> generated = new ArrayList<>();
+    public IFEItemTagProvider(PackOutput pOutput, CompletableFuture<HolderLookup.Provider> pLookupProvider) {
+        super(pOutput, pLookupProvider, net.yxiao233.industrialforegoingextra.IndustrialForegoingExtra.MODID);
     }
 
     @Override
@@ -41,13 +40,12 @@ public class IFEItemTagProvider extends ItemTagsProvider {
                 .addTag(IFETags.Items.GEARS_NETHERITE)
                 .addTag(IFETags.Items.GEARS_SCULK);
 
-
         tag(IFETags.Items.ROTTEN_CROPS)
                 .add(Items.POISONOUS_POTATO);
     }
 
     private boolean shouldGenerated(Item item){
-        ResourceLocation location = BuiltInRegistries.ITEM.getKey(item);
+        Identifier location = BuiltInRegistries.ITEM.getKey(item);
         return !generated.contains(location);
     }
 

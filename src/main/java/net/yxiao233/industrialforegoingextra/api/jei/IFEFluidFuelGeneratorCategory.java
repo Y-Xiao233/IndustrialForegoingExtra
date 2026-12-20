@@ -13,7 +13,7 @@ import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.yxiao233.industrialforegoingextra.api.recipe.IFluidGeneratorRecipeWrapper;
@@ -25,10 +25,10 @@ import java.util.Objects;
 public abstract class IFEFluidFuelGeneratorCategory<T extends IFluidGeneratorRecipeWrapper> extends AbstractJEICategory<T> {
     private static final Component TITLE = Component.literal("null");
     private final IDrawable bigTank;
-    public IFEFluidFuelGeneratorCategory(IGuiHelper helper, mezz.jei.api.recipe.RecipeType<T> type, Component title, Item icon) {
+    public IFEFluidFuelGeneratorCategory(IGuiHelper helper, mezz.jei.api.recipe.types.IRecipeType<T> type, Component title, Item icon) {
         super(helper,type,TITLE, icon, 95, 85);
         if(icon != null){
-            this.title = Objects.requireNonNullElseGet(title, icon::getDescription);
+            this.title = Objects.requireNonNullElseGet(title, () -> icon.getName(icon.getDefaultInstance()));
         }
         this.bigTank = helper.createDrawable(DefaultAssetProvider.DEFAULT_LOCATION, 177 + 3, 1 + 3, 12, 50);
     }
@@ -44,12 +44,12 @@ public abstract class IFEFluidFuelGeneratorCategory<T extends IFluidGeneratorRec
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
-            builder.addSlot(RecipeIngredientRole.INPUT, 16 + 3, 12 + 3).setFluidRenderer(Math.max(maxInputTankSize, 1000),false,12,50).setOverlay(bigTank,0,0).addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getInputFluid());
+            builder.addSlot(RecipeIngredientRole.INPUT, 16 + 3, 12 + 3).setFluidRenderer(Math.max(maxInputTankSize, 1000),false,12,50).setOverlay(bigTank,0,0).add(NeoForgeTypes.FLUID_STACK, recipe.getInputFluid());
         }
     }
 
     @Override
-    public void draw(@NotNull T recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics guiGraphics, double mouseX, double mouseY) {
+    public void draw(@NotNull T recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         //Background
         EnergyBarScreenAddon.drawBackground(guiGraphics, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 72, 12, 0, 0);
         //InputFluid

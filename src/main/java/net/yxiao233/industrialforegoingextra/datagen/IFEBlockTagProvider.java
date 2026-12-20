@@ -4,26 +4,24 @@ import com.buuz135.industrial.module.ModuleCore;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.yxiao233.industrialforegoingextra.IndustrialForegoingExtra;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEBlocks;
 import net.yxiao233.industrialforegoingextra.common.registry.IFETags;
 import net.yxiao233.industrialforegoingextra.compact.productivebees.ModuleBeeRegistries;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class IFEBlockTagProvider extends BlockTagsProvider {
-    private final List<ResourceLocation> generated = new ArrayList<>();
-    public IFEBlockTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, @Nullable ExistingFileHelper existingFileHelper) {
-        super(output, lookupProvider, IndustrialForegoingExtra.MODID, existingFileHelper);
+    private final List<Identifier> generated = new ArrayList<>();
+    public IFEBlockTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, lookupProvider, IndustrialForegoingExtra.MODID);
     }
 
     @Override
@@ -70,14 +68,13 @@ public class IFEBlockTagProvider extends BlockTagsProvider {
                 .add(IFEBlocks.SIMULATED_ORE_LASER_BASE.getBlock())
                 .add(IFEBlocks.SIMULATED_FLUID_LASER_BASE.getBlock());
 
-
         this.tag(IFETags.Blocks.MACHINE_FRAME_ULTIMATE)
                 .add(IFEBlocks.ULTIMATE_MACHINE_FRAME.get());
 
     }
 
     private boolean shouldGenerated(Block block){
-        ResourceLocation location = BuiltInRegistries.BLOCK.getKey(block);
+        Identifier location = BuiltInRegistries.BLOCK.getKey(block);
         return !generated.contains(location);
     }
 

@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:big_dissolution_chamber"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:big_dissolution_chamber"
     }
   ],
   "type": "industrialforegoingextra:shaped",
@@ -11,33 +11,15 @@
     "id": "industrialforegoingextra:liquid_sculk_matter"
   },
   "inputs": [
-    {
-      "tag": "c:plastics"
-    },
-    {
-      "tag": "c:buckets"
-    },
-    {
-      "tag": "c:plastics"
-    },
-    {
-      "item": "industrialforegoing:dissolution_chamber"
-    },
-    {
-      "tag": "industrialforegoingextra:machine_frame/ultimate"
-    },
-    {
-      "item": "industrialforegoing:dissolution_chamber"
-    },
-    {
-      "tag": "c:plastics"
-    },
-    {
-      "tag": "c:chests"
-    },
-    {
-      "tag": "c:plastics"
-    }
+    "#c:plastics",
+    "#c:buckets",
+    "#c:plastics",
+    "industrialforegoing:dissolution_chamber",
+    "#industrialforegoingextra:machine_frame/ultimate",
+    "industrialforegoing:dissolution_chamber",
+    "#c:plastics",
+    "#c:chests",
+    "#c:plastics"
   ],
   "output": {
     "count": 1,

@@ -1,22 +1,10 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:infuser"
-    }
-  ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "minecraft:bucket"
-    },
-    "B": {
-      "tag": "industrialforegoing:machine_frame/pity"
-    },
-    "D": {
-      "item": "minecraft:dragon_egg"
-    }
+    "A": "minecraft:bucket",
+    "B": "#industrialforegoing:machine_frame/pity",
+    "D": "minecraft:dragon_egg"
   },
   "pattern": [
     "ABA",
@@ -24,7 +12,6 @@
     "ABA"
   ],
   "result": {
-    "count": 1,
     "id": "industrialforegoingextra:infuser"
   }
 }

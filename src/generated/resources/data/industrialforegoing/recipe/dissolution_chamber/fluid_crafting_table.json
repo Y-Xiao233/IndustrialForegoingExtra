@@ -1,43 +1,26 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:fluid_crafting_table"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:fluid_crafting_table"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    {
-      "tag": "c:glass_blocks"
-    },
-    {
-      "tag": "industrialforegoing:machine_frame/advanced"
-    },
-    {
-      "tag": "c:glass_blocks"
-    },
-    {
-      "tag": "c:glass_blocks"
-    },
-    {
-      "tag": "c:glass_blocks"
-    },
-    {
-      "tag": "c:glass_blocks"
-    },
-    {
-      "tag": "c:gears/diamond"
-    },
-    {
-      "tag": "c:glass_blocks"
-    }
+    "#c:glass_blocks",
+    "#industrialforegoing:machine_frame/advanced",
+    "#c:glass_blocks",
+    "#c:glass_blocks",
+    "#c:glass_blocks",
+    "#c:glass_blocks",
+    "#c:gears/diamond",
+    "#c:glass_blocks"
   ],
   "inputFluid": {
     "amount": 2000,
-    "fluid": "industrialforegoing:pink_slime"
+    "ingredient": "industrialforegoing:pink_slime"
   },
   "output": {
-    "count": 1,
     "id": "industrialforegoingextra:fluid_crafting_table"
   },
   "processingTime": 200

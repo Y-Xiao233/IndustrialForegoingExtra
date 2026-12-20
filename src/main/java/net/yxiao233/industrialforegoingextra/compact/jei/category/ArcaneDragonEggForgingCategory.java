@@ -16,11 +16,12 @@ import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -61,27 +62,25 @@ public class ArcaneDragonEggForgingCategory extends AbstractJEICategory<RecipeHo
     @Override
     public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull RecipeHolder<ArcaneDragonEggForgingRecipe> recipe, @NotNull IFocusGroup iFocusGroup) {
         //Input
-        builder.addSlot(RecipeIngredientRole.INPUT, 66, 33).addIngredient(VanillaTypes.ITEM_STACK,recipe.value().input);
+        builder.addSlot(RecipeIngredientRole.INPUT, 66, 33).add(VanillaTypes.ITEM_STACK,recipe.value().getInputStack());
         //InputFluid1
-        if(recipe.value().inputFluid1 != null && !recipe.value().inputFluid1.isEmpty()){
-            builder.addSlot(RecipeIngredientRole.INPUT, 24 + 3, 12 + 3).setFluidRenderer(ArcaneDragonForgingConfig.maxInputTankSize >= 1000 ? ArcaneDragonForgingConfig.maxInputTankSize : 1000,false,12,50).setOverlay(bigTank_input1,0,0).addIngredient(NeoForgeTypes.FLUID_STACK, recipe.value().inputFluid1);
+        FluidStack inputFluid1 = recipe.value().getInputFluid1Stack();
+        if(!inputFluid1.isEmpty()){
+            builder.addSlot(RecipeIngredientRole.INPUT, 24 + 3, 12 + 3).setFluidRenderer(ArcaneDragonForgingConfig.maxInputTankSize >= 1000 ? ArcaneDragonForgingConfig.maxInputTankSize : 1000,false,12,50).setOverlay(bigTank_input1,0,0).add(NeoForgeTypes.FLUID_STACK, inputFluid1);
         }
         //InputFluid2
-        if(recipe.value().inputFluid2 != null && !recipe.value().inputFluid2.isEmpty()){
-            builder.addSlot(RecipeIngredientRole.INPUT, 44 + 3, 12 + 3).setFluidRenderer(ArcaneDragonForgingConfig.maxInputTankSize >= 1000 ? ArcaneDragonForgingConfig.maxInputTankSize : 1000,false,12,50).setOverlay(bigTank_input2,0,0).addIngredient(NeoForgeTypes.FLUID_STACK, recipe.value().inputFluid2);
+        FluidStack inputFluid2 = recipe.value().getInputFluid2Stack();
+        if(!inputFluid2.isEmpty()){
+            builder.addSlot(RecipeIngredientRole.INPUT, 44 + 3, 12 + 3).setFluidRenderer(ArcaneDragonForgingConfig.maxInputTankSize >= 1000 ? ArcaneDragonForgingConfig.maxInputTankSize : 1000,false,12,50).setOverlay(bigTank_input2,0,0).add(NeoForgeTypes.FLUID_STACK, inputFluid2);
         }
         //Output
-        if(recipe.value().output.isPresent()){
-            ItemStack stack = recipe.value().output.get();
-            stack.getItem().onCraftedBy(stack,null,null);
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 119, 16).addIngredient(VanillaTypes.ITEM_STACK,stack);
-        }
+        recipe.value().getOutputStack().ifPresent(stack -> builder.addSlot(RecipeIngredientRole.OUTPUT, 119, 16).add(VanillaTypes.ITEM_STACK,stack));
         //OutputFluid
-        recipe.value().outputFluid.ifPresent(stack -> builder.addSlot(RecipeIngredientRole.OUTPUT, 142, 17).setFluidRenderer(1000L, false, 12, 50).setOverlay(this.bigTank_output, 0, 0).addIngredient(NeoForgeTypes.FLUID_STACK, stack));
+        recipe.value().getOutputFluidStack().ifPresent(stack -> builder.addSlot(RecipeIngredientRole.OUTPUT, 142, 17).setFluidRenderer(1000L, false, 12, 50).setOverlay(this.bigTank_output, 0, 0).add(NeoForgeTypes.FLUID_STACK, stack));
     }
 
     @Override
-    public void draw(@NotNull RecipeHolder<ArcaneDragonEggForgingRecipe> recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics guiGraphics, double mouseX, double mouseY) {
+    public void draw(@NotNull RecipeHolder<ArcaneDragonEggForgingRecipe> recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         //Background
         EnergyBarScreenAddon.drawBackground(guiGraphics, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 0, 12, 0, 0);
         //Input

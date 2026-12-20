@@ -2,15 +2,10 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "industrialforegoingextra:laser_lens_sculk"
-    },
-    {
-      "tag": "c:dyes/white"
-    }
+    "industrialforegoingextra:laser_lens_sculk",
+    "#c:dyes/white"
   ],
   "result": {
-    "count": 1,
     "id": "industrialforegoing:white_laser_lens"
   }
 }

@@ -4,7 +4,7 @@ import com.buuz135.industrial.recipe.LaserDrillRarity;
 import com.buuz135.industrial.recipe.data.EntityData;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -232,10 +232,10 @@ public abstract class IFERecipeBuilder {
         return rarity;
     }
 
-    protected ResourceLocation getLocation(){
-        return ResourceLocation.fromNamespaceAndPath(getNameSpace(),getId());
+    protected Identifier getLocation(){
+        return Identifier.fromNamespaceAndPath(getNameSpace(),getId());
     }
-    protected ResourceLocation getLocation(DeferredRecipe<?> recipe){
+    protected Identifier getLocation(DeferredRecipe<?> recipe){
         return recipe.rl().withPath(path -> path + "/" + this.getId());
     }
     protected Ingredient getInputBlock(){

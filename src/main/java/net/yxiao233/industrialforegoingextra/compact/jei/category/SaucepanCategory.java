@@ -9,7 +9,7 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -21,19 +21,17 @@ import net.yxiao233.industrialforegoingextra.common.tile.SaucepanTile;
 import net.yxiao233.industrialforegoingextra.compact.jei.IFERecipeType;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import javax.annotation.Nullable;
 
 @JeiCategory
 public class SaucepanCategory extends AbstractJEICategory<SaucepanCategory.SaucepanRecipeWrapper> {
-    private final IDrawable tankOverlay;
     private static final Component TITLE = Component.translatable("jei.industrialforegoingextra.recipe.title.saucepan");
 
     public SaucepanCategory(IGuiHelper guiHelper) {
         super(guiHelper,IFERecipeType.SAUCEPAN,TITLE, IFEBlocks.SAUCEPAN.asItem(),0,0);
-        this.background = guiHelper.createDrawable(ResourceLocation.fromNamespaceAndPath("industrialforegoingextra", "textures/gui/jei.png"), 0, 51, 70, 50);
-        this.tankOverlay = guiHelper.createDrawable(ResourceLocation.fromNamespaceAndPath("industrialforegoingextra", "textures/gui/jei.png"), 1, 207, 12, 48);
+        this.background = guiHelper.createDrawable(Identifier.fromNamespaceAndPath("industrialforegoingextra", "textures/gui/jei.png"), 0, 51, 70, 50);
     }
 
     @Nullable
@@ -42,8 +40,8 @@ public class SaucepanCategory extends AbstractJEICategory<SaucepanCategory.Sauce
     }
 
     public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull SaucepanRecipeWrapper recipe, @NotNull IFocusGroup focuses) {
-        builder.addSlot(RecipeIngredientRole.INPUT, 1, 17).addIngredients(Ingredient.of(recipe.stack));
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 57, 1).setFluidRenderer(1000L, false, 12, 48).setOverlay(this.tankOverlay, 0, 0).addIngredient(NeoForgeTypes.FLUID_STACK, recipe.fluid());
+        builder.addSlot(RecipeIngredientRole.INPUT, 1, 17).add(Ingredient.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.getOrThrow(recipe.stack)));
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 57, 1).setFluidRenderer(1000L, false, 12, 48).add(NeoForgeTypes.FLUID_STACK, recipe.fluid());
     }
 
     @Override

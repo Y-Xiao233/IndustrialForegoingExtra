@@ -1,6 +1,7 @@
 package net.yxiao233.industrialforegoingextra.common.tile;
 
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
+import com.buuz135.industrial.utils.ItemStackUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
 import com.hrznstudio.titanium.component.fluid.FluidTankComponent;
@@ -13,12 +14,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.yxiao233.industrialforegoingextra.common.config.machine.ArcaneDragonForgingConfig;
 import net.yxiao233.industrialforegoingextra.common.recipes.ArcaneDragonEggForgingRecipe;
 import net.yxiao233.industrialforegoingextra.common.registry.IFEBlocks;
 import net.yxiao233.industrialforegoingextra.common.registry.IFERecipes;
+import net.yxiao233.industrialforegoingextra.util.MachineTransfer;
 import org.jetbrains.annotations.NotNull;
 
 public class ArcaneDragonEggForgingTile extends IndustrialProcessingTile<ArcaneDragonEggForgingTile> {
@@ -95,9 +95,9 @@ public class ArcaneDragonEggForgingTile extends IndustrialProcessingTile<ArcaneD
     @Override
     public boolean canIncrease() {
         if(currentRecipe != null){
-            boolean hasCurrentItem = currentRecipe.output.orElse(ItemStack.EMPTY).isEmpty() || ItemHandlerHelper.insertItem(output, currentRecipe.output.orElse(ItemStack.EMPTY).copy(),true).isEmpty();
-            boolean hasEnoughCount = input.getStackInSlot(0).getCount() >= currentRecipe.input.getCount();
-            boolean canFillFluid = (this.currentRecipe.outputFluid.isEmpty() || this.outputFluid.fillForced(this.currentRecipe.outputFluid.orElse(FluidStack.EMPTY).copy(), IFluidHandler.FluidAction.SIMULATE) == this.currentRecipe.outputFluid.orElse(FluidStack.EMPTY).getAmount());
+            boolean hasCurrentItem = currentRecipe.getOutputStack().map(stack -> ItemStackUtils.insertForced(output, stack.copy(), true).isEmpty()).orElse(true);
+            boolean hasEnoughCount = input.getStackInSlot(0).getCount() >= currentRecipe.getInputStack().getCount();
+            boolean canFillFluid = currentRecipe.getOutputFluidStack().map(stack -> MachineTransfer.fill(this.outputFluid, stack.copy(), true) == stack.getAmount()).orElse(true);
 
             return hasCurrentItem && hasEnoughCount && canFillFluid;
         }else {
@@ -111,19 +111,16 @@ public class ArcaneDragonEggForgingTile extends IndustrialProcessingTile<ArcaneD
             if (this.currentRecipe != null) {
                 ArcaneDragonEggForgingRecipe arcaneDragonEggForgingRecipe = this.currentRecipe;
 
-                this.inputFluid1.drainForced(arcaneDragonEggForgingRecipe.inputFluid1, IFluidHandler.FluidAction.EXECUTE);
-                this.inputFluid2.drainForced(arcaneDragonEggForgingRecipe.inputFluid2, IFluidHandler.FluidAction.EXECUTE);
+                MachineTransfer.drain(this.inputFluid1, arcaneDragonEggForgingRecipe.getInputFluid1Stack(), false);
+                MachineTransfer.drain(this.inputFluid2, arcaneDragonEggForgingRecipe.getInputFluid2Stack(), false);
 
-                input.getStackInSlot(0).shrink(arcaneDragonEggForgingRecipe.input.getCount());
+                ItemStackUtils.extractForced(input, 0, arcaneDragonEggForgingRecipe.getInputStack().getCount());
 
-                if (arcaneDragonEggForgingRecipe.outputFluid.isPresent() && !arcaneDragonEggForgingRecipe.outputFluid.get().isEmpty()) {
-                    this.outputFluid.fillForced(arcaneDragonEggForgingRecipe.outputFluid.get().copy(), IFluidHandler.FluidAction.EXECUTE);
-                }
-                if(arcaneDragonEggForgingRecipe.output.isPresent()){
-                    ItemStack outputStack = arcaneDragonEggForgingRecipe.output.get().copy();
-                    outputStack.getItem().onCraftedBy(outputStack, this.level, null);
-                    ItemHandlerHelper.insertItem(this.output, outputStack, false);
-                }
+                arcaneDragonEggForgingRecipe.getOutputFluidStack()
+                        .filter(stack -> !stack.isEmpty())
+                        .ifPresent(stack -> MachineTransfer.fill(this.outputFluid, stack.copy(), false));
+                arcaneDragonEggForgingRecipe.getOutputStack()
+                        .ifPresent(stack -> ItemStackUtils.insertForced(this.output, stack.copy(), false));
                 this.checkForRecipe();
             }
 

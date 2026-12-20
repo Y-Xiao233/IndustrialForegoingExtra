@@ -1,28 +1,12 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:simulated_card"
-    }
-  ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "tag": "c:plastics"
-    },
-    "B": {
-      "item": "minecraft:nether_star"
-    },
-    "C": {
-      "item": "minecraft:observer"
-    },
-    "D": {
-      "item": "minecraft:repeater"
-    },
-    "E": {
-      "tag": "c:gears/gold"
-    }
+    "A": "#c:plastics",
+    "B": "minecraft:nether_star",
+    "C": "minecraft:observer",
+    "D": "minecraft:repeater",
+    "E": "#c:gears/gold"
   },
   "pattern": [
     "ABA",
@@ -30,7 +14,6 @@
     "AEA"
   ],
   "result": {
-    "count": 1,
     "id": "industrialforegoingextra:simulated_card"
   }
 }

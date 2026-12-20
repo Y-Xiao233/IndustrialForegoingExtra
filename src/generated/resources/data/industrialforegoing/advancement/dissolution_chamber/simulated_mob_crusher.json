@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "industrialforegoingextra:simulated_mob_crusher"
+      "type": "neoforge:registered",
+      "value": "industrialforegoingextra:simulated_mob_crusher"
     }
   ],
   "parent": "minecraft:recipes/root",

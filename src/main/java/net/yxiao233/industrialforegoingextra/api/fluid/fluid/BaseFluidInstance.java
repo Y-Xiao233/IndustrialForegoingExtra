@@ -21,9 +21,8 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.yxiao233.industrialforegoingextra.IndustrialForegoingExtra;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.Consumer;
-
 public class BaseFluidInstance {
+    public final IClientFluidTypeExtensions renderProperties;
     private final DeferredHolder<FluidType, FluidType> fluidType;
     private final DeferredHolder<Fluid, Fluid> flowingFluid;
     private final DeferredHolder<Fluid, Fluid> sourceFluid;
@@ -38,16 +37,11 @@ public class BaseFluidInstance {
             FluidType.Properties fluidTypeProperties,
             IClientFluidTypeExtensions renderProperties
     ) {
+        this.renderProperties = renderProperties;
         this.fluidName = name;
 
         this.fluidType = helper.registerGeneric(NeoForgeRegistries.FLUID_TYPES.key(),name, () ->
-                new FluidType(fluidTypeProperties) {
-                    @Override
-                    @SuppressWarnings("removal")
-                    public void initializeClient(@NotNull Consumer<IClientFluidTypeExtensions> consumer) {
-                        consumer.accept(renderProperties);
-                    }
-                });
+                new FluidType(fluidTypeProperties));
 
         this.sourceFluid = helper.registerGeneric(Registries.FLUID,name + "_source", () -> new Source(this));
 
@@ -56,9 +50,9 @@ public class BaseFluidInstance {
         this.blockFluid = helper.registerGeneric(Registries.BLOCK,name,
                 () -> new LiquidBlock(
                         (FlowingFluid) sourceFluid.get(),
-                        BlockBehaviour.Properties.of()
+                        DeferredRegistryHelper.applyBlockRegistrationId(BlockBehaviour.Properties.of())
                                 .replaceable()
-                                .noCollission()
+                                .noCollision()
                                 .strength(100f)
                                 .pushReaction(PushReaction.DESTROY)
                                 .liquid().sound(SoundType.EMPTY)
@@ -66,7 +60,7 @@ public class BaseFluidInstance {
                 ));
 
         this.bucketFluid = helper.registerGeneric(Registries.ITEM, name + "_bucket", () -> {
-            BucketItem item = new BucketItem(this.sourceFluid.get(), (new Item.Properties()).craftRemainder(Items.BUCKET).stacksTo(1));
+            BucketItem item = new BucketItem(this.sourceFluid.get(), DeferredRegistryHelper.applyItemRegistrationId(new Item.Properties()).craftRemainder(Items.BUCKET).stacksTo(1));
             IndustrialForegoingExtra.TAB.getTabList().add(item);
             return item;
         });
@@ -84,7 +78,6 @@ public class BaseFluidInstance {
         return sourceFluid;
     }
 
-
     public Item getBucketFluid() {
         return bucketFluid.get();
     }
@@ -96,7 +89,6 @@ public class BaseFluidInstance {
     public String getFluidName() {
         return fluidName;
     }
-
 
     public static class Source extends BaseFluid {
         public Source(BaseFluidInstance instance) {
@@ -113,7 +105,6 @@ public class BaseFluidInstance {
             return true;
         }
     }
-
 
     public static class Flowing extends BaseFluid {
 

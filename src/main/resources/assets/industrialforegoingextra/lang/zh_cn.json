@@ -2,9 +2,6 @@
   "itemGroup.industrialforegoingextra.main": "工业先锋: 扩展",
   "itemGroup.industrialforegoing_main": "工业先锋: 扩展",
 
-  "block.industrialforegoingextra.dead_dragon_egg": "失活的龙蛋",
-  "block.industrialforegoingextra.ultimate_machine_frame": "终极机器框架",
-  "block.industrialforegoingextra.dragon_star_block": "龙之星块",
   "block.industrialforegoingextra.liquid_dragon_breath": "液态龙息",
   "block.industrialforegoingextra.liquid_sculk_matter": "液态幽匿物质",
   "block.industrialforegoingextra.dragon_star_essence": "龙之星精华",
@@ -26,6 +23,9 @@
   "block.industrialforegoingextra.bee_fishing_device": "工业蜜蜂捕获器",
   "block.industrialforegoingextra.bee_spawner": "工业蜜蜂生成器",
 
+  "item.industrialforegoingextra.dead_dragon_egg": "失活的龙蛋",
+  "item.industrialforegoingextra.ultimate_machine_frame": "终极机器框架",
+  "item.industrialforegoingextra.dragon_star_block": "龙之星块",
   "item.industrialforegoingextra.speed": "速度 ",
   "item.industrialforegoingextra.processing": "处理 ",
   "item.industrialforegoingextra.efficiency": "效率 ",

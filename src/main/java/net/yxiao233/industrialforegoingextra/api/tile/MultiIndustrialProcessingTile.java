@@ -3,12 +3,11 @@ package net.yxiao233.industrialforegoingextra.api.tile;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.hrznstudio.titanium.module.BlockWithTile;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.yxiao233.industrialforegoingextra.util.BoundingBlockHelper;
 import org.jetbrains.annotations.NotNull;
 
@@ -37,21 +36,21 @@ public abstract class MultiIndustrialProcessingTile<T extends MultiIndustrialPro
     }
 
     @Override
-    protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(@NotNull ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putInt("bounding_power", boundingPower);
     }
 
     @Override
-    public void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
-        super.loadAdditional(tag, registries);
-        boundingPower = tag.getInt("bounding_power");
+    public void loadAdditional(@NotNull ValueInput tag) {
+        super.loadAdditional(tag);
+        boundingPower = tag.getIntOr("bounding_power", 0);
     }
 
     @Override
     public void onLoad() {
         super.onLoad();
-        if (level != null && !level.isClientSide) {
+        if (level != null && !level.isClientSide()) {
             //Re-sync our position to all bounding blocks so the client always learns the link, no matter in which
             // order the chunks and their block entity data were sent when loading the world
             BoundingBlockHelper.syncMasterPosition(level, worldPosition, getBlockState());
